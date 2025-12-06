@@ -7,7 +7,7 @@
  * @license AGPL-3.0-or-later
  */
 
-namespace GatherPress_ActivityPub\Tests\Core;
+namespace GatherPress_ActivityPub\Tests;
 
 use GatherPress_ActivityPub\Tests\Base;
 

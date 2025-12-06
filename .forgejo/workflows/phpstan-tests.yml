@@ -22,7 +22,7 @@ jobs:
     name: PHPStan – PHP ${{ matrix.php-version }}
     env:
       extensions: mysql, dom, iconv, json, libxml, zip
-      wordpress-plugins: activitypub, gatherpress
+      wordpress-plugins: 'activitypub, https://github.com/GatherPress/gatherpress| version: a0f39fb'
     steps:
       - name: Checkout
         uses: https://code.forgejo.org/actions/checkout@v4

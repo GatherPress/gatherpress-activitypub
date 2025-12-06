@@ -32,7 +32,7 @@ jobs:
         wordpress-version: ['6.9']
     env:
       extensions: mysql, dom, iconv, json, libxml, zip
-      wordpress-plugins: activitypub, gatherpress
+      wordpress-plugins: 'activitypub, https://github.com/GatherPress/gatherpress| version: a0f39fb'
     steps:
       - name: Checkout
         uses: https://code.forgejo.org/actions/checkout@v6
@@ -64,7 +64,7 @@ jobs:
         with:
           php-version: ${{ matrix.php-version }}
           extensions: ${{ env.extensions }}
-          coverage: none
+          coverage: xdebug
           tools: composer, cs2pr
         env:
           GITHUB_TOKEN: ${{ secrets.ACCESS_TOKEN_FOR_GITHUB }}

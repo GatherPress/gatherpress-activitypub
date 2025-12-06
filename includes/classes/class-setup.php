@@ -12,8 +12,9 @@ namespace GatherPress_ActivityPub;
 // Exit if accessed directly.
 defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 
+use GatherPress\Core\Event;
+use GatherPress\Core\Venue;
 use GatherPress\Core\Traits\Singleton;
-use GatherPress_ActivityPub\ActivityPub\Transformer\Event_Transformer;
 
 /**
  * Class Setup.
@@ -43,6 +44,8 @@ class Setup {
 	 * @return void
 	 */
 	protected function setup_hooks(): void {
+		register_activation_hook( GATHERPRESS_ACTIVITYPUB_FILE, array( $this, 'activate_gatherpress_activitypub_plugin' ) );
+
 		add_filter( 'gatherpress_sub_pages', array( $this, 'setup_sub_page' ) );
 		add_filter( 'activitypub_transformer', array( $this, 'register_activitypub_transformer' ), 10, 3 );
 		add_filter(
@@ -53,6 +56,47 @@ class Setup {
 			),
 			array( $this, 'filter_plugin_action_links' )
 		);
+	}
+
+	/**
+	 * Activates the GatherPress ActivityPub plugin.
+	 *
+	 * @return void
+	 */
+	public function activate_gatherpress_activitypub_plugin(): void {
+		$this->activate_activitypub_support_for_gatherpress_post_types();
+		$this->add_post_types_support_for_activitypub();
+	}
+
+	/**
+	 * Register and activate ActivityPub support for GatherPress post types.
+	 *
+	 * @since 1.0.0
+	 * @see register_activation_hook()
+	 * @return void
+	 */
+	public function activate_activitypub_support_for_gatherpress_post_types(): void {
+		$activitypub_supported_post_types = get_option( 'activitypub_support_post_types', array() );
+
+		if ( ! in_array( Event::POST_TYPE, $activitypub_supported_post_types, true ) ) {
+			$activitypub_supported_post_types[] = Event::POST_TYPE;
+		}
+
+		if ( ! in_array( Venue::POST_TYPE, $activitypub_supported_post_types, true ) ) {
+			$activitypub_supported_post_types[] = Venue::POST_TYPE;
+		}
+
+		\update_option( 'activitypub_support_post_types', $activitypub_supported_post_types );
+	}
+
+	/**
+	 * Add ActivityPub support for GatherPress post types.
+	 *
+	 * @return void
+	 */
+	public function add_post_types_support_for_activitypub(): void {
+		add_post_type_support( Event::POST_TYPE, 'activitypub' );
+		add_post_type_support( Venue::POST_TYPE, 'activitypub' );
 	}
 
 	/**
@@ -89,9 +133,18 @@ class Setup {
 	 * @return \Activitypub\Transformer\Base|null|\WP_Error
 	 */
 	public function register_activitypub_transformer( $transformer, $data, $object_class ) {
+		if ( 'WP_Post' !== $object_class ) {
+			return $transformer;
+		}
+
 		// If the current data object is a GatherPress WordPress event post.
-		if ( 'WP_Post' === $object_class && \GatherPress\Core\Event::POST_TYPE === $data->post_type ) {
+		if ( Event::POST_TYPE === $data->post_type ) {
 			return new Event_Transformer( $data );
+		}
+
+		// If the current data object is a GatherPress WordPress event post.
+		if ( Venue::POST_TYPE === $data->post_type ) {
+			return new Venue_Transformer( $data );
 		}
 
 		// Return the default transformer.

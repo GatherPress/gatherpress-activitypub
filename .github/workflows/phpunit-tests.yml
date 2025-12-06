@@ -2,16 +2,6 @@ name: PHPUnit Tests
 
 on:
   push:
-    branches:
-      - main
-  pull_request:
-    paths:
-    - '.forgejo/workflows/phpunit-tests.yml'
-    - 'includes/**'
-    - 'test/unit/php**'
-    - '*.php'
-    - 'phpunit.xml.dist'
-    - 'composer.*'
 
 jobs:
   test-php:

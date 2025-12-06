@@ -2,12 +2,18 @@
 /**
  * Base test class for GatherPress ActivityPub.
  *
- * @package GatherPress_ActivityPub
- * @since   1.0.0
+ * @package    GatherPress_ActivityPub
+ * @subpackage Tests
+ * @since      1.0.0
+ * @license    AGPL-3.0-or-later
  */
 
 namespace GatherPress_ActivityPub\Tests;
 
+use DateTime;
+use DateTimeZone;
+use GatherPress\Core\Event;
+use GatherPress\Core\Venue;
 use PMC\Unit_Test\Base as PMC_Base;
 use ReflectionException;
 use ReflectionMethod;
@@ -16,6 +22,34 @@ use ReflectionMethod;
  * Define as abstract class to prevent test suite from scanning for test methods.
  */
 abstract class Base extends PMC_Base {
+	/**
+	 * Default arguments for a mockup event.
+	 *
+	 * @var array
+	 */
+	protected $default_event_args = array(
+		'timezone'       => 'Europe/Vienna',
+		'datetime_start' => '+10 days 15:00:00',
+		'datetime_end'   => '+10 days 16:00:00',
+		'post_title'     => 'Unit Test Event',
+		'post_content'   => 'Unit Test description.',
+		'post_status'    => 'publish',
+	);
+
+	/**
+	 * Default arguments for mock venues.
+	 *
+	 * @var array
+	 */
+	protected $default_venue_args = array(
+		'name'         => 'Unit test venue',
+		'fullAddress'  => 'Unit test venue',
+		'phone_number' => '+1337',
+		'website'      => 'https://unit-test.venue',
+		'longitude'    => '47.11923',
+		'latitude'     => '15.45825',
+	);
+
 	/**
 	 * Asserts hooks are registered correctly and counts them.
 	 *
@@ -202,5 +236,103 @@ abstract class Base extends PMC_Base {
 	 */
 	public function unset_fn_return( string $function_name ): void {
 		unset( $GLOBALS[ 'gatherpress__activitypub_test_' . $function_name . '_mock' ] );
+	}
+
+	/**
+	 * Create a mock event object for testing.
+	 *
+	 * @param array $params {
+	 *     Optional. Parameters for overriding defaults.
+	 *
+	 *     @type string $timezone          PHP timezone string. Default 'Europe/Vienna'.
+	 *     @type string $datetime_start    Relative or absolute datetime for event start.
+	 *                                     Default '+10 days 15:00:00'.
+	 *     @type string $datetime_end      Relative or absolute datetime for event end.
+	 *                                     Default '+10 days 16:00:00'.
+	 *     @type string $post_title        Event title. Default 'Unit Test Event'.
+	 *     @type string $post_content      Event content. Default 'Unit Test description.'.
+	 *     @type string $post_status       WP post status. Default 'publish'.
+	 * }
+	 *
+	 * @return Event The created mock Event object.
+	 */
+	protected function mock_event( $params = array() ): Event {
+		// Merge user params.
+		$args = wp_parse_args( $params, $this->default_event_args );
+
+		// Build DateTime objects.
+		$timezone   = new DateTimeZone( $args['timezone'] );
+		$start_time = new DateTime( $args['datetime_start'], $timezone );
+		$end_time   = new DateTime( $args['datetime_end'], $timezone );
+
+		// Create post.
+		$post = $this->mock->post(
+			array(
+				'post_title'   => $args['post_title'],
+				'post_type'    => 'gatherpress_event',
+				'post_content' => $args['post_content'],
+				'post_status'  => $args['post_status'],
+			)
+		)->get();
+
+		// Create event.
+		$event = new Event( $post->ID );
+
+		// Set datetimes.
+		$event->save_datetimes(
+			array(
+				'datetime_start' => $args['datetime_start'],
+				'datetime_end'   => $args['datetime_end'],
+				'timezone'       => $args['timezone'],
+			)
+		);
+
+		return $event;
+	}
+
+	/**
+	 * Set the venue for a GatherPress event.
+	 *
+	 * @param Event  $event The GatherPress Event object.
+	 * @param string $venue The venue slug of the venue.
+	 * @return void
+	 */
+	protected function set_venue( Event $event, string $venue ): void {
+		wp_set_post_terms( $event->event->ID, $venue, Venue::TAXONOMY );
+	}
+
+	/**
+	 * Generate a mock venue. A venue is both a WP_Post and a WP_Term at the same time.
+	 *
+	 * @param array $args {
+	 *     Optional. Arguments to customize the venue.
+	 *
+	 *     @type string $name    The name of the venue.
+	 *     @type string $address The full address of the venue.
+	 *     @type string $phone   The phone number of the venue.
+	 *     @type string $website The website of the venue (URL).
+	 * }
+	 * @return string The mock venue's slug.
+	 */
+	protected function mock_venue( array $args = array() ): string {
+		$args = wp_parse_args( $args, $this->default_venue_args );
+
+		$venue      = Venue::get_instance();
+		$venue_name = \sanitize_title( $args['name'] );
+		$venue_slug = $venue->get_venue_term_slug( $venue_name );
+
+		$venue_post = $this->mock->post(
+			array(
+				'post_title'   => sanitize_text_field( $args['name'] ),
+				'post_type'    => 'gatherpress_venue',
+				'post_status'  => 'publish',
+				'post_content' => 'Venue description for PHPUnit test',
+			)
+		)->get();
+
+		update_post_meta( $venue_post->ID, 'gatherpress_venue_information', wp_json_encode( $args ) );
+		wp_set_object_terms( $venue_post->ID, $venue_slug, Venue::TAXONOMY, false );
+
+		return $venue_slug;
 	}
 }

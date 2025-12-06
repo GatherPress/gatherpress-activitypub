@@ -3,11 +3,11 @@
  * FEP-8a8e compatible representation of an Event in ActivityStreams.
  *
  * @package GatherPress_ActivityPub
- * @since 1.0.0
+ * @since   1.0.0
  * @license AGPL-3.0-or-later
  */
 
-namespace GatherPress_ActivityPub\ActivityPub;
+namespace GatherPress_ActivityPub;
 
 use Activitypub\Activity\Base_Object;
 
@@ -78,4 +78,22 @@ class Event_FEP_8a8e extends Base_Object {
 	 * @var int
 	 */
 	protected $maximum_attendee_capacity;
+
+	/**
+	 * Attendees collection
+	 *
+	 * @context https://w3id.org/fep/8a8e/attendees
+	 *
+	 * @var array|Attendees_Collection
+	 */
+	protected $attendees;
+
+	/**
+	 * URL to an iCal file.
+	 *
+	 * @context https://w3id.org/fep/8a8e/ical
+	 *
+	 * @var string
+	 */
+	protected $ical;
 }

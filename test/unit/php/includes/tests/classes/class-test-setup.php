@@ -2,15 +2,21 @@
 /**
  * Class handles unit tests for GatherPress_ActivityPub\Setup.
  *
- * @package GatherPress_ActivityPub
- * @since 1.0.0
- * @license AGPL-3.0-or-later
+ * @package    GatherPress_ActivityPub
+ * @subpackage Tests
+ * @since      1.0.0
+ * @license    AGPL-3.0-or-later
  */
 
-namespace GatherPress_ActivityPub\Tests\Core;
+namespace GatherPress_ActivityPub\Tests;
 
-use GatherPress_ActivityPub\Tests\Base;
+use DateTime;
+use DateTimeZone;
+use GatherPress\Core\Event;
+use GatherPress_ActivityPub\Event_Transformer;
 use GatherPress_ActivityPub\Setup;
+use GatherPress_ActivityPub\Tests\Base;
+use GatherPress_ActivityPub\Venue_Transformer;
 
 /**
  * Class Test_Setup.
@@ -51,5 +57,22 @@ class Test_Setup extends Base {
 		);
 
 		$this->assert_hooks( $hooks, $instance );
+	}
+
+	/**
+	 * Test whether the custom event transformer gets registered and called correctly.
+	 *
+	 * @covers ::register_activitypub_transformer
+	 *
+	 * @return void
+	 */
+	public function register_activitypub_transformer(): void {
+		$event       = $this->mock_event();
+		$transformer = \Activitypub\Transformer\Factory::get_transformer( $event->event );
+		$this->assertInstanceOf( Event_Transformer::class, $transformer, 'The transformer must be the custom GatherPress event transformer when the post is a GatherPress event.' );
+
+		$venue_post  = $this->mock_venue();
+		$transformer = \Activitypub\Transformer\Factory::get_transformer( $venue_post );
+		$this->assertInstanceOf( Venue_Transformer::class, $transformer, 'The transformer must be the custom GatherPress venue transformer when the post is a GatherPress venue.' );
 	}
 }
