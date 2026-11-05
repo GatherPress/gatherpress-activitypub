@@ -19,6 +19,7 @@ use GatherPress\Core\Utility;
 
 use GatherPress\Core\Event\Event;
 use GatherPress\Core\Rsvp\Response\Provider_Registry;
+use GatherPress\Core\Settings;
 use GatherPress\Core\Traits\Singleton;
 use GatherPress\Core\Venue\Venue;
 
@@ -55,6 +56,7 @@ class Setup {
 		\add_filter( 'gatherpress_sub_pages', array( $this, 'setup_sub_page' ), 10, 1 );
 		\add_filter( 'activitypub_transformer', array( $this, 'register_activitypub_transformer' ), 10, 3 );
 		\add_filter( \sprintf( 'plugin_action_links_%s/%s', basename( GATHERPRESS_ACTIVITYPUB_PATH ), basename( GATHERPRESS_ACTIVITYPUB_FILE ) ), array( $this, 'filter_plugin_action_links' ), 10, 1 );
+		\add_action( 'init', array( $this, 'setup_features' ), 10 );
 	}
 
 	/**
@@ -66,6 +68,19 @@ class Setup {
 		\add_post_type_support( Event::POST_TYPE, 'activitypub' );
 		\add_post_type_support( Venue::POST_TYPE, 'activitypub' );
 	}
+
+
+	/**
+	 * Register the handlers of the enabled features.
+	 */
+	public function setup_features(): void {
+		$settings = Settings::get_instance();
+
+		if ( $settings->get( 'activitypub_rsvp_enabled' ) ) {
+			Join_Handler::init();
+		}
+	}
+
 
 	/**
 	 * Register the ActivityPub RSVP provider.
