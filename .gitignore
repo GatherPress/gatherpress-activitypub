@@ -62,3 +62,4 @@ test-report.xml
 .vscode
 .wp-env.override.json
 phpstan.neon
+docs/developer/mobilizon.json

@@ -5,14 +5,10 @@
  * SPDX-FileCopyrightText: 2026 André Menrath <andre.menrath@posteo.de>
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * @package Event_Bridge_For_ActivityPub
+ * @package GatherPress_ActivityPub
  */
 
 namespace GatherPress_ActivityPub;
-
-use WP_Error;
-use WP_REST_Request;
-use function Activitypub\is_same_host;
 
 // Exit if accessed directly.
 \defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
@@ -29,7 +25,8 @@ use GatherPress\Core\Rsvp\Response\Data as Rsvp_Data;
 use GatherPress\Core\Rsvp\Response\Status as Rsvp_Status;
 use GatherPress\Core\Rsvp\Response\State as Rsvp_State;
 use GatherPress\Core\Settings;
-use GatherPress_ActivityPub\ActivityPub_Rsvp_Provider;
+use WP_Error;
+use WP_REST_Request;
 
 use function Activitypub\add_to_outbox;
 use function Activitypub\get_activity_visibility;
