@@ -19,6 +19,7 @@ namespace GatherPress_ActivityPub;
 // Exit if accessed directly.
 \defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 
+use Activitypub\Activity\Actor;
 use Activitypub\Collection\Remote_Actors;
 use GatherPress\Core\Rsvp\Response\Provider\Base as Base_Rsvp_Provider;
 use GatherPress\Core\Rsvp\Response\Identity_Type as Rsvp_Identity_Type;
@@ -113,22 +114,19 @@ class ActivityPub_Rsvp_Provider extends Base_Rsvp_Provider {
 	 */
 	#[\Override]
 	public function get_display_name( Rsvp_Identity $identity ): string {
-		$post = Remote_Actors::get_by_uri( (string) $identity->value );
-
-		if ( \is_wp_error( $post ) ) {
+		$actor = $this->get_cached_actor( $identity );
+		if ( ! $actor ) {
 			return '';
 		}
 
-		$actor = Remote_Actors::get_actor( $post );
-
-		if ( \is_wp_error( $actor ) ) {
-			return '';
+		foreach ( array( $actor->get_name(), $actor->get_preferred_username(), $actor->get_id() ) as $name ) {
+			$name = \sanitize_text_field( (string) $name );
+			if ( '' !== $name ) {
+				return $name;
+			}
 		}
 
-		// Prefer name, fallback to preferredUsername.
-		$display_name = $actor->get_name() ?? $actor->get_preferred_username() ?? $actor->get_id();
-
-		return \sanitize_text_field( (string) $display_name );
+		return '';
 	}
 
 	/**
@@ -150,7 +148,9 @@ class ActivityPub_Rsvp_Provider extends Base_Rsvp_Provider {
 			return null;
 		}
 
-		return Remote_Actors::get_avatar_url( $post->ID );
+		$url = Remote_Actors::get_avatar_url( $post->ID );
+
+		return ( \is_string( $url ) && '' !== $url ) ? $url : null;
 	}
 
 	/**
@@ -158,28 +158,37 @@ class ActivityPub_Rsvp_Provider extends Base_Rsvp_Provider {
 	 *
 	 * Returns the actor's URL field from their stored data.
 	 *
-	 * @since 1.0. 0
+	 * @since 1.0.0
 	 *
 	 * @param Rsvp_Identity $identity The ap_actor post ID.
 	 *
 	 * @return string|null The profile URL, or null if unavailable.
 	 */
-	public function get_profile_url( Rsvp_Identity $identity ): ?string {
-		$post = Remote_Actors::fetch_by_uri( (string) $identity->value );
+	#[\Override]
+	public function get_url( Rsvp_Identity $identity ): ?string {
+		$actor = $this->get_cached_actor( $identity );
+		if ( ! $actor ) {
+			return null;
+		}
 
+		$profile_url = \filter_var( $actor->get_url(), FILTER_VALIDATE_URL );
+
+		return false === $profile_url ? $actor->get_id() : $profile_url;
+	}
+
+	/**
+	 * Look up an remote actor.
+	 *
+	 * @param Rsvp_Identity $identity The RSVP identity of the actor.
+	 * @return Actor|null
+	 */
+	private function get_cached_actor( Rsvp_Identity $identity ) {
+		$post = Remote_Actors::get_by_uri( (string) $identity->value );
 		if ( \is_wp_error( $post ) ) {
 			return null;
 		}
 
 		$actor = Remote_Actors::get_actor( $post );
-
-		if ( \is_wp_error( $actor ) ) {
-			return null;
-		}
-
-		// Return the actor's URL field.
-		$profile_url = $actor->get_url() ?? $actor->get_id();
-
-		return filter_var( $profile_url, FILTER_VALIDATE_URL ) ? $profile_url : null;
+		return \is_wp_error( $actor ) ? null : $actor;
 	}
 }

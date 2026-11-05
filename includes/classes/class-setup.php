@@ -12,6 +12,7 @@
 
 namespace GatherPress_ActivityPub;
 
+use GatherPress\Core\Rsvp\Rsvp;
 use GatherPress\Core\Utility;
 
 // Exit if accessed directly.
@@ -76,11 +77,25 @@ class Setup {
 	public function setup_features(): void {
 		$settings = Settings::get_instance();
 
+		\add_filter( 'get_avatar_comment_types', array( $this, 'allow_rsvp_avatars' ) );
+
 		if ( $settings->get( 'activitypub_rsvp_enabled' ) ) {
 			Join_Handler::init();
 		}
 	}
 
+	/**
+	 * Allow avatars for RSVP comments, so the ActivityPub avatar filter applies to them.
+	 *
+	 * @param string[] $types Comment types that get avatars.
+	 *
+	 * @return string[] The comment types, including RSVPs.
+	 */
+	public function allow_rsvp_avatars( array $types ): array {
+		$types[] = Rsvp::COMMENT_TYPE;
+
+		return \array_values( \array_unique( $types ) );
+	}
 
 	/**
 	 * Register the ActivityPub RSVP provider.

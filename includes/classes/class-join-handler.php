@@ -54,22 +54,25 @@ class Join_Handler {
 	public static function handle_join( array $activity, array $user_ids ): void {
 		$post_id = \url_to_postid( object_to_uri( $activity['object'] ) );
 
-		$remote_actor = Remote_Actors::fetch_by_uri( $activity['actor'] );
-		if ( \is_wp_error( $remote_actor ) ) {
+		$remote_actor_post = Remote_Actors::fetch_by_uri( $activity['actor'] );
+		if ( \is_wp_error( $remote_actor_post ) ) {
 			return;
 		}
 
-		$remote_actor = Remote_Actors::get_actor( $remote_actor );
+		$remote_actor = Remote_Actors::get_actor( $remote_actor_post );
 		if ( \is_wp_error( $remote_actor ) ) {
 			return;
 		}
 
 		$rsvp = new Rsvp( $post_id );
 
+		$identity               = new Rsvp_Identity( Rsvp_Identity_Type::URL, $remote_actor->get_id() );
+		$identity->display_name = $remote_actor->get_name();
+
 		$rsvp_state = $rsvp->process(
 			new Rsvp_Intent(
 				new Rsvp_Data(
-					new Rsvp_Identity( Rsvp_Identity_Type::URL, $remote_actor->get_id() ),
+					$identity,
 					Rsvp_Status::ATTENDING,
 					self::extract_number_of_guests( $activity ),
 					self::is_activity_anonymous( $activity )
@@ -77,6 +80,10 @@ class Join_Handler {
 				new ActivityPub_Rsvp_Provider()
 			)
 		);
+
+		if ( $rsvp_state?->comment->comment_ID ) {
+			\update_comment_meta( $rsvp_state?->comment->comment_ID, '_activitypub_remote_actor_id', $remote_actor_post->ID );
+		}
 
 		/**
 		 * Fires after an ActivityPub RSVP activity has been handled.
