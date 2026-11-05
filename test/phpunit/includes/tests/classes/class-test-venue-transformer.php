@@ -1,23 +1,26 @@
 <?php
 /**
- * Class handles unit tests for GatherPress_ActivityPub\ActivityPub\Transformer\Event_Transformer.
+ * Class handles unit tests for GatherPress_ActivityPub\Transformer\Event_Transformer.
  *
- * @package    GatherPress_ActivityPub
+ * SPDX-FileCopyrightText: 2026 André Menrath <andre.menrath@posteo.de>
+ * SPDX-License-Identifier: AGPL-3.0-only
+ *
+ * @license https://www.gnu.org/licenses/agpl-3.0.html
+ * @package GatherPress_ActivityPub
  * @subpackage Tests
- * @since      1.0.0
- * @license    AGPL-3.0-or-later
+ * @since 1.0.0
  */
 
 namespace GatherPress_ActivityPub\Tests;
 
-use GatherPress\Core\Venue;
+use GatherPress\Core\Venue\Setup as Venue_Setup;
 use GatherPress_ActivityPub\Venue_Transformer;
 use GatherPress_ActivityPub\Tests\Base;
 
 /**
  * Class Test_Event.
  *
- * @coversDefaultClass \GatherPress_ActivityPub\ActivityPub\Transformer\Event_Transformer
+ * @coversDefaultClass \GatherPress_ActivityPub\Transformer\Event_Transformer
  */
 class Test_Venue_Transformer extends Base {
 	/**
@@ -32,7 +35,7 @@ class Test_Venue_Transformer extends Base {
 	 */
 	public function test_transform_of_venue() {
 		$venue_slug  = $this->mock_venue();
-		$venue_post  = Venue::get_instance()->get_venue_post_from_term_slug( $venue_slug );
+		$venue_post  = Venue_Setup::get_instance()->get_venue_post_from_term_slug( $venue_slug );
 		$place_array = ( new Venue_Transformer( $venue_post ) )->to_object()->to_array();
 
 		// Check that the event ActivityStreams representation contains everything as expected.

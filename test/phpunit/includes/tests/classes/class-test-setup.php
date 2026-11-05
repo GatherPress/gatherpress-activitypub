@@ -2,17 +2,17 @@
 /**
  * Class handles unit tests for GatherPress_ActivityPub\Setup.
  *
- * @package    GatherPress_ActivityPub
+ * SPDX-FileCopyrightText: 2026 André Menrath <andre.menrath@posteo.de>
+ * SPDX-License-Identifier: AGPL-3.0-only
+ *
+ * @license https://www.gnu.org/licenses/agpl-3.0.html
+ * @package GatherPress_ActivityPub
  * @subpackage Tests
- * @since      1.0.0
- * @license    AGPL-3.0-or-later
+ * @since 1.0.0
  */
 
 namespace GatherPress_ActivityPub\Tests;
 
-use DateTime;
-use DateTimeZone;
-use GatherPress\Core\Event;
 use GatherPress_ActivityPub\Event_Transformer;
 use GatherPress_ActivityPub\Setup;
 use GatherPress_ActivityPub\Tests\Base;
@@ -37,6 +37,12 @@ class Test_Setup extends Base {
 		$instance = Setup::get_instance();
 		$hooks    = array(
 			array(
+				'type'     => 'action',
+				'name'     => 'init',
+				'priority' => 5,
+				'callback' => array( $instance, 'add_post_type_support' ),
+			),
+			array(
 				'type'     => 'filter',
 				'name'     => 'gatherpress_sub_pages',
 				'priority' => 10,
@@ -54,6 +60,12 @@ class Test_Setup extends Base {
 				'priority' => 10,
 				'callback' => array( $instance, 'filter_plugin_action_links' ),
 			),
+			array(
+				'type'     => 'action',
+				'name'     => 'gatherpress_register_rsvp_types',
+				'priority' => 10,
+				'callback' => array( $instance, 'register_activitypub_rsvp_provider' ),
+			),
 		);
 
 		$this->assert_hooks( $hooks, $instance );
@@ -68,7 +80,7 @@ class Test_Setup extends Base {
 	 */
 	public function register_activitypub_transformer(): void {
 		$event       = $this->mock_event();
-		$transformer = \Activitypub\Transformer\Factory::get_transformer( $event->event );
+		$transformer = \Activitypub\Transformer\Factory::get_transformer( $event->post );
 		$this->assertInstanceOf( Event_Transformer::class, $transformer, 'The transformer must be the custom GatherPress event transformer when the post is a GatherPress event.' );
 
 		$venue_post  = $this->mock_venue();

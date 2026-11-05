@@ -25,7 +25,7 @@ In order to improve debugging within all these plugins it is recommended to crea
 ├── gatherpress-activitypub
 ```
 
-Where each directory contains either the plugins release code or repository. If you want to use the repository for GatherPress you must run `composer instal`, `npm install` and `npm run build` within `gatherpress` for the GatherPress plugin to work.
+Where each directory contains either the plugins release code or repository. If you want to use the repository for GatherPress you must run `composer install`, `npm install` and `npm run build` within `gatherpress` for the GatherPress plugin to work.
 
 Then put the following `.wp-env.override.json` within the `gatherpress-activitypub` directory.
 

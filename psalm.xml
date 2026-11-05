@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<psalm
+    errorLevel="7"
+    resolveFromConfigFile="true"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns="https://getpsalm.org/schema/config"
+    xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
+    findUnusedBaselineEntry="true"
+    findUnusedCode="true"
+    phpVersion="8.1"
+>
+    <projectFiles>
+        <file name="uninstall.php"/>
+        <file name="gatherpress-activitypub.php"/>
+        <!-- <directory name="test"/> -->
+        <directory name="includes"/>
+
+        <ignoreFiles>
+            <directory name="vendor"/>
+        </ignoreFiles>
+    </projectFiles>
+
+    <plugins>
+        <pluginClass class="PsalmWordPress\Plugin"/>
+    </plugins>
+
+    <extraFiles>
+        <directory name="vendor/wordpress-org/gatherpress/includes"/>
+        <directory name="vendor/wordpress-org/activitypub/includes"/>
+    </extraFiles>
+
+    <issueHandlers>
+        <MissingPureAnnotation>
+            <errorLevel type="suppress"/>
+        </MissingPureAnnotation>
+    </issueHandlers>
+</psalm>

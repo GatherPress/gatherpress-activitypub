@@ -2,7 +2,12 @@
 /**
  * Event is an implementation of one of the Activity Streams Event object type
  *
- * @package GatherPress_ActivityPUb
+ * SPDX-FileCopyrightText: 2026 André Menrath <andre.menrath@posteo.de>
+ * SPDX-License-Identifier: AGPL-3.0-only
+ *
+ * @license https://www.gnu.org/licenses/agpl-3.0.html
+ * @package GatherPress_ActivityPub
+ * @since 1.0.0
  */
 
 namespace GatherPress_ActivityPub;
@@ -24,15 +29,15 @@ use Activitypub\Activity\Base_Object;
  * @method float|null        get_radius()    Gets the radius from the given latitude and longitude.
  * @method string|null       get_units()     Gets the measurement units for radius and altitude.
  *
- * @method Place set_accuracy( float $accuracy )      Sets the accuracy of position coordinates.
- * @method Place set_address( array|string $address ) Sets the address of the place.
- * @method Place set_altitude( float $altitude )      Sets the altitude of the place.
- * @method Place set_latitude( float $latitude )      Sets the latitude of the place.
- * @method Place set_longitude( float $longitude )    Sets the longitude of the place.
- * @method Place set_radius( float $radius )          Sets the radius from the given latitude and longitude.
- * @method Place set_units( string $units )           Sets the measurement units for radius and altitude.
+ * @method Place_Object set_accuracy( float $accuracy )      Sets the accuracy of position coordinates.
+ * @method Place_Object set_address( array|string $address ) Sets the address of the place.
+ * @method Place_Object set_altitude( float $altitude )      Sets the altitude of the place.
+ * @method Place_Object set_latitude( float $latitude )      Sets the latitude of the place.
+ * @method Place_Object set_longitude( float $longitude )    Sets the longitude of the place.
+ * @method Place_Object set_radius( float $radius )          Sets the radius from the given latitude and longitude.
+ * @method Place_Object set_units( string $units )           Sets the measurement units for radius and altitude.
  */
-class Place extends Base_Object {
+class Place_Object extends Base_Object {
 	/**
 	 * Place is an implementation of one of the
 	 * Activity Streams

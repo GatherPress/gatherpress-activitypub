@@ -19,10 +19,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@v2.37.1
         with:
           php-version: latest
           coverage: none
@@ -45,23 +45,23 @@ jobs:
       # to be used across all workflows running on the last commit.
       # https://github.com/actions/cache/blob/main/caching-strategies.md#creating-a-short-lived-cache
       - uses: actions/cache/restore@v4
-        id: node_modules-cache
+        id: node_modules_cache
         with:
           path: |
             ./node_modules
           key: ${{ runner.os }}-node_modules-${{ github.sha }}-${{ hashFiles('package-lock.json') }}
 
       - name: NPM install
-        if: steps.node_modules-cache.outputs.cache-hit != 'true'
+        if: steps.node_modules_cache.outputs.cache-hit != 'true'
         run: npm ci --legacy-peer-deps
 
       # Creating a short lived node_modules cache
       - uses: actions/cache/save@v4
-        if: steps.node_modules-cache.outputs.cache-hit != 'true'
+        if: steps.node_modules_cache.outputs.cache-hit != 'true'
         with:
           path: |
             ./node_modules
-          key: ${{ steps.node_modules-cache.outputs.cache-primary-key }}
+          key: ${{ steps.node_modules_cache.outputs.cache-primary-key }}
 
       - name: Build plugin
         run: |

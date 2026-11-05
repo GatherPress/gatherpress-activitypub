@@ -2,9 +2,12 @@
 /**
  * FEP-8a8e compatible representation of an Event in ActivityStreams.
  *
+ * SPDX-FileCopyrightText: 2026 André Menrath <andre.menrath@posteo.de>
+ * SPDX-License-Identifier: AGPL-3.0-only
+ *
+ * @license https://www.gnu.org/licenses/agpl-3.0.html
  * @package GatherPress_ActivityPub
- * @since   1.0.0
- * @license AGPL-3.0-or-later
+ * @since 1.0.0
  */
 
 namespace GatherPress_ActivityPub;
@@ -16,26 +19,26 @@ use Activitypub\Activity\Base_Object;
  *
  * This class contains extensions from FEP-8a8e: A common approach to using the Event object type.
  *
- * @see https://www.w3.org/TR/activitystreams-vocabulary/#dfn-event
- * @see https://w3id.org/fep/8a8ae
+ * @link https://www.w3.org/TR/activitystreams-vocabulary/#dfn-event
+ * @link https://w3id.org/fep/8a8e
  *
  * @method int|null    get_maximum_attendee_capacity()       Gets how many places there can be for an event.
  * @method string|null get_name()                            Gets the title of the event.
  * @method string|null get_event_status()                    Gets the event's status.
  * @method string|null get_timezone()                        Gets the timezone of the event.
  *
- * @method Event_FEP_8a8e set_maximum_attendee_capacity( int $capacity )  Sets how many places there can be for an event.
- * @method Event_FEP_8a8e set_name( string $name )                        Sets the title of the event.
- * @method Event_FEP_8a8e set_event_status( string $status )              Sets the event's status.
- * @method Event_FEP_8a8e set_timezone( string $timezone )                Sets the timezone of the event.
+ * @method Event_Object set_maximum_attendee_capacity( int $capacity )  Sets how many places there can be for an event.
+ * @method Event_Object set_name( string $name )                        Sets the title of the event.
+ * @method Event_Object set_event_status( string $status )              Sets the event's status.
+ * @method Event_Object set_timezone( string $timezone )                Sets the timezone of the event.
  */
-class Event_FEP_8a8e extends Base_Object {
+class Event_Object extends Base_Object {
 	/**
 	 * The JSON-LD Context.
 	 *
-	 * @var array
+	 * @var array<int, string>
 	 */
-	const JSON_LD_CONTEXT = array(
+	public const JSON_LD_CONTEXT = array(
 		'https://schema.org/',                   // The base context is schema.org, because it is used a lot.
 		'https://w3id.org/fep/8a8e',             // FEP-8a8e context.
 		'https://www.w3.org/ns/activitystreams', // The ActivityStreams context overrides everything also defined in schema.org.
@@ -51,7 +54,7 @@ class Event_FEP_8a8e extends Base_Object {
 	/**
 	 * The title of the event.
 	 *
-	 * @var string
+	 * @var string|null
 	 */
 	protected $name;
 
@@ -59,7 +62,7 @@ class Event_FEP_8a8e extends Base_Object {
 	 * Timezone of the event.
 	 *
 	 * @context https://w3id.org/fep/8a8e/timezone
-	 * @var string
+	 * @var string|null
 	 */
 	protected $timezone;
 
@@ -75,7 +78,7 @@ class Event_FEP_8a8e extends Base_Object {
 	 * How many places there can be for an event.
 	 *
 	 * @context https://schema.org/maximumAttendeeCapacity
-	 * @var int
+	 * @var int|null
 	 */
 	protected $maximum_attendee_capacity;
 
@@ -84,7 +87,7 @@ class Event_FEP_8a8e extends Base_Object {
 	 *
 	 * @context https://w3id.org/fep/8a8e/attendees
 	 *
-	 * @var array|Attendees_Collection
+	 * @var array|null
 	 */
 	protected $attendees;
 
@@ -93,7 +96,7 @@ class Event_FEP_8a8e extends Base_Object {
 	 *
 	 * @context https://w3id.org/fep/8a8e/ical
 	 *
-	 * @var string
+	 * @var string|null
 	 */
 	protected $ical;
 }

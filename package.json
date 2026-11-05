@@ -3,11 +3,13 @@
 	"version": "1.0.0",
 	"description": "ActivityPub for GatherPress",
 	"author": "André Menrath",
-	"license": "AGPL-3.0-only",
+	"license": "AGPL-3.0",
 	"keywords": [
 		"gatherpress",
-		"activitypub"
+		"activitypub",
+		"wordpress"
 	],
+	"type": "module",
 	"homepage": "https://codeberg.org/Event-Federation/gatherpress-activitypub#readme",
 	"repository": {
 		"type": "git",
@@ -17,9 +19,9 @@
 		"url": "https://codeberg.org/Event-Federation/gatherpress-activitypub/issues"
 	},
 	"devDependencies": {
-		"@wordpress/env": "^10.35.0",
-		"@wordpress/i18n": "^5.4.0",
-		"@wordpress/scripts": "^28.4.0"
+		"@wordpress/env": "11.17.0",
+		"@wordpress/i18n": "6.30.0",
+		"@wordpress/scripts": "33.0.0"
 	},
 	"scripts": {
 		"build": "wp-scripts build",
@@ -35,16 +37,23 @@
 		"lint:js:fix": "wp-scripts lint-js --fix",
 		"lint:md:docs": "wp-scripts lint-md-docs",
 		"lint:md:js": "wp-scripts lint-md-js",
-		"lint:php": "vendor/bin/phpcs --standard=phpcs.ruleset.xml --extensions=php --colors -s -p -v .",
-		"lint:php:fix": "vendor/bin/phpcbf --standard=phpcs.ruleset.xml -p -v .",
-		"lint:phpstan": "vendor/bin/phpstan analyze -vv --memory-limit=2G",
+		"lint:php": "vendor/bin/phpcs --standard=phpcs.xml --extensions=php --colors -s -p -v .",
+		"lint:php:fix": "vendor/bin/phpcbf --standard=phpcs.xml -p -v .",
+		"phpstan": "wp-env --config=.wp-env.json run cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ vendor/bin/phpstan analyse --memory-limit=2048M",
 		"lint:pkg-json": "wp-scripts lint-pkg-json",
 		"packages-update": "wp-scripts packages-update",
 		"plugin-zip": "wp-scripts plugin-zip",
 		"start": "wp-scripts start",
-		"pretest:unit:php": "wp-env start --xdebug",
-		"test:unit:php": "wp-env run tests-wordpress php -dxdebug.mode=coverage /var/www/html/wp-content/plugins/gatherpress-activitypub/vendor/bin/phpunit -c /var/www/html/wp-content/plugins/gatherpress-activitypub/phpunit.xml.dist --coverage-clover=coverage.xml --coverage-html=build/coverage-report",
-		"test:unit:php-debug": "wp-env run tests-wordpress php /var/www/html/wp-content/plugins/gatherpress-activitypub/vendor/bin/phpunit -c /var/www/html/wp-content/plugins/gatherpress-activitypub/phpunit.xml.dist",
-		"wp-env": "wp-env"
+		"stubs": "node .psalm/generate-stubs.mjs",
+		"pretest:unit:php": "wp-env start --config .wp-env.json --xdebug",
+		"test:phpunit": "wp-env run --config .wp-env.json cli /var/www/html/wp-content/plugins/gatherpress-activitypub/vendor/bin/phpunit -c /var/www/html/wp-content/plugins/gatherpress-activitypub/phpunit.xml.dist --coverage-clover=coverage.xml --coverage-html=build/coverage-report",
+		"test:phpunit-debug": "wp-env run --config .wp-env.json cli /var/www/html/wp-content/plugins/gatherpress-activitypub/vendor/bin/phpunit -c /var/www/html/wp-content/plugins/gatherpress-activitypub/phpunit.xml.dist",
+		"env:start": "wp-env start --xdebug"
+	},
+	"devEngines": {
+		"packageManager": {
+			"name": "npm",
+			"onFail": "error"
+		}
 	}
 }

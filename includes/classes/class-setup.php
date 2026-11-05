@@ -2,19 +2,25 @@
 /**
  * Manages plugin setup for GatherPress ActivityPub.
  *
+ * SPDX-FileCopyrightText: 2026 André Menrath <andre.menrath@posteo.de>
+ * SPDX-License-Identifier: AGPL-3.0-only
+ *
+ * @license https://www.gnu.org/licenses/agpl-3.0.html
  * @package GatherPress_ActivityPub
  * @since 1.0.0
- * @license AGPL-3.0-or-later
  */
 
 namespace GatherPress_ActivityPub;
 
-// Exit if accessed directly.
-defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
+use GatherPress\Core\Utility;
 
-use GatherPress\Core\Event;
-use GatherPress\Core\Venue;
+// Exit if accessed directly.
+\defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
+
+use GatherPress\Core\Event\Event;
+use GatherPress\Core\Rsvp\Response\Provider_Registry;
 use GatherPress\Core\Traits\Singleton;
+use GatherPress\Core\Venue\Venue;
 
 /**
  * Class Setup.
@@ -44,59 +50,31 @@ class Setup {
 	 * @return void
 	 */
 	protected function setup_hooks(): void {
-		register_activation_hook( GATHERPRESS_ACTIVITYPUB_FILE, array( $this, 'activate_gatherpress_activitypub_plugin' ) );
-
-		add_filter( 'gatherpress_sub_pages', array( $this, 'setup_sub_page' ) );
-		add_filter( 'activitypub_transformer', array( $this, 'register_activitypub_transformer' ), 10, 3 );
-		add_filter(
-			sprintf(
-				'plugin_action_links_%s/%s',
-				basename( GATHERPRESS_ACTIVITYPUB_PATH ),
-				basename( GATHERPRESS_ACTIVITYPUB_FILE )
-			),
-			array( $this, 'filter_plugin_action_links' )
-		);
+		\add_action( 'init', array( $this, 'add_post_type_support' ), 5 );
+		\add_action( 'gatherpress_register_rsvp_types', array( $this, 'register_activitypub_rsvp_provider' ), 10 );
+		\add_filter( 'gatherpress_sub_pages', array( $this, 'setup_sub_page' ), 10, 1 );
+		\add_filter( 'activitypub_transformer', array( $this, 'register_activitypub_transformer' ), 10, 3 );
+		\add_filter( \sprintf( 'plugin_action_links_%s/%s', basename( GATHERPRESS_ACTIVITYPUB_PATH ), basename( GATHERPRESS_ACTIVITYPUB_FILE ) ), array( $this, 'filter_plugin_action_links' ), 10, 1 );
 	}
 
 	/**
-	 * Activates the GatherPress ActivityPub plugin.
+	 * Add ActivityPub support for the default GatherPress post types.
 	 *
 	 * @return void
 	 */
-	public function activate_gatherpress_activitypub_plugin(): void {
-		$this->activate_activitypub_support_for_gatherpress_post_types();
-		$this->add_post_types_support_for_activitypub();
+	public function add_post_type_support(): void {
+		\add_post_type_support( Event::POST_TYPE, 'activitypub' );
+		\add_post_type_support( Venue::POST_TYPE, 'activitypub' );
 	}
 
 	/**
-	 * Register and activate ActivityPub support for GatherPress post types.
+	 * Register the ActivityPub RSVP provider.
 	 *
-	 * @since 1.0.0
-	 * @see register_activation_hook()
+	 * @param Provider_Registry $registry The RSVP provider registry.
 	 * @return void
 	 */
-	public function activate_activitypub_support_for_gatherpress_post_types(): void {
-		$activitypub_supported_post_types = get_option( 'activitypub_support_post_types', array() );
-
-		if ( ! in_array( Event::POST_TYPE, $activitypub_supported_post_types, true ) ) {
-			$activitypub_supported_post_types[] = Event::POST_TYPE;
-		}
-
-		if ( ! in_array( Venue::POST_TYPE, $activitypub_supported_post_types, true ) ) {
-			$activitypub_supported_post_types[] = Venue::POST_TYPE;
-		}
-
-		\update_option( 'activitypub_support_post_types', $activitypub_supported_post_types );
-	}
-
-	/**
-	 * Add ActivityPub support for GatherPress post types.
-	 *
-	 * @return void
-	 */
-	public function add_post_types_support_for_activitypub(): void {
-		add_post_type_support( Event::POST_TYPE, 'activitypub' );
-		add_post_type_support( Venue::POST_TYPE, 'activitypub' );
+	public function register_activitypub_rsvp_provider( Provider_Registry $registry ) {
+		$registry->register( new ActivityPub_Rsvp_Provider() );
 	}
 
 	/**
@@ -113,9 +91,29 @@ class Setup {
 			'name'     => __( 'ActivityPub', 'gatherpress-activitypub' ),
 			'priority' => 10,
 			'sections' => array(
-				'awesome_it_works' => array(
-					'name'        => __( 'ActivityPub', 'gatherpress-activitypub' ),
-					'description' => __( 'GatherPress ActivityPub works!', 'gatherpress-activitypub' ),
+				'general' => array(
+					'name'    => __( 'General settings for ActivityPub', 'gatherpress-activitypub' ),
+					'options' => array(
+						'activitypub_rsvp_enabled' => array(
+							'labels' => array(
+								'name' => __( 'Enable RSVP via ActivityPub', 'gatherpress-activitypub' ),
+							),
+							'field'  => array(
+								'label'   => sprintf(
+									/* translators: %s: Plural post type label, e.g. "Events". */
+									__(
+										'If enabled RSVP responses from the Fediverse can be received for %s.',
+										'gatherpress-activitypub'
+									),
+									Utility::post_type_label( 'name', Event::POST_TYPE )
+								),
+								'type'    => 'checkbox',
+								'options' => array(
+									'default' => true,
+								),
+							),
+						),
+					),
 				),
 			),
 		);

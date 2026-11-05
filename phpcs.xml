@@ -11,6 +11,8 @@
 	<exclude-pattern>/node_modules/</exclude-pattern>
 	<exclude-pattern>/wp-core/</exclude-pattern>
 	<exclude-pattern>/languages/</exclude-pattern>
+	<exclude-pattern>.wp-env.json</exclude-pattern>
+	<exclude-pattern>.wp-env.test.json</exclude-pattern>
 
 	<!-- How to scan -->
 	<!-- Usage instructions: https://github.com/squizlabs/PHP_CodeSniffer/wiki/Usage -->

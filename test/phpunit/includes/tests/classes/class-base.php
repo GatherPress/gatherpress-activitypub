@@ -2,18 +2,22 @@
 /**
  * Base test class for GatherPress ActivityPub.
  *
- * @package    GatherPress_ActivityPub
+ * SPDX-FileCopyrightText: 2026 André Menrath <andre.menrath@posteo.de>
+ * SPDX-License-Identifier: AGPL-3.0-only
+ *
+ * @license https://www.gnu.org/licenses/agpl-3.0.html
+ * @package GatherPress_ActivityPub
  * @subpackage Tests
- * @since      1.0.0
- * @license    AGPL-3.0-or-later
+ * @since 1.0.0
  */
 
 namespace GatherPress_ActivityPub\Tests;
 
 use DateTime;
 use DateTimeZone;
-use GatherPress\Core\Event;
-use GatherPress\Core\Venue;
+use GatherPress\Core\Event\Event;
+use GatherPress\Core\Venue\Setup as Venue_Setup;
+use GatherPress\Core\Venue\Venue;
 use PMC\Unit_Test\Base as PMC_Base;
 use ReflectionException;
 use ReflectionMethod;
@@ -75,11 +79,11 @@ abstract class Base extends PMC_Base {
 		parent::assert_hooks( $hooks, $class_instance_closure, $maybe_invoke_methods );
 
 		// Get class name from instance.
-		$class_name = get_class( $class_instance_closure );
+		$class_name = \get_class( $class_instance_closure );
 
 		// Count actions and filters from hooks array.
 		$expected_counts = array(
-			'actions' => count(
+			'actions' => \count(
 				array_filter(
 					$hooks,
 					function ( $hook ) {
@@ -87,7 +91,7 @@ abstract class Base extends PMC_Base {
 					}
 				)
 			),
-			'filters' => count(
+			'filters' => \count(
 				array_filter(
 					$hooks,
 					function ( $hook ) {
@@ -99,14 +103,14 @@ abstract class Base extends PMC_Base {
 
 		// Get actual counts from setup_hooks method.
 		$actual_counts = $this->count_hook_registrations(
-			get_class( $class_instance_closure ),
+			\get_class( $class_instance_closure ),
 			'setup_hooks'
 		);
 
 		$this->assertEquals(
 			$expected_counts['actions'],
 			$actual_counts['actions'],
-			sprintf(
+			\sprintf(
 				'Expected %d actions but found %d in setup_hooks()',
 				$expected_counts['actions'],
 				$actual_counts['actions']
@@ -116,7 +120,7 @@ abstract class Base extends PMC_Base {
 		$this->assertEquals(
 			$expected_counts['filters'],
 			$actual_counts['filters'],
-			sprintf(
+			\sprintf(
 				'Expected %d filters but found %d in setup_hooks()',
 				$expected_counts['filters'],
 				$actual_counts['filters']
@@ -136,17 +140,16 @@ abstract class Base extends PMC_Base {
 	 *
 	 * @return array{actions: int, filters: int} Array with counts of actions and filters.
 	 */
-	public function count_hook_registrations(
-		string $class_name,
-		string $method_name
-	): array {
+	public function count_hook_registrations( string $class_name, string $method_name ): array {
+		$empty = array(
+			'actions' => 0,
+			'filters' => 0,
+		);
+
 		try {
 			$reflection = new ReflectionMethod( $class_name, $method_name );
 		} catch ( ReflectionException $e ) {
-			return array(
-				'actions' => 0,
-				'filters' => 0,
-			);
+			return $empty;
 		}
 
 		$start_line = $reflection->getStartLine();
@@ -154,59 +157,95 @@ abstract class Base extends PMC_Base {
 		$file       = $reflection->getFileName();
 
 		if ( false === $file ) {
-			return array(
-				'actions' => 0,
-				'filters' => 0,
-			);
+			return $empty;
 		}
 
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		$source = file_get_contents( $file );
 
 		if ( false === $source ) {
-			return array(
-				'actions' => 0,
-				'filters' => 0,
-			);
+			return $empty;
 		}
 
-		$tokens = token_get_all( $source );
+		// Collect significant tokens inside the method, normalized to [ id, text ].
+		$skip   = array( T_WHITESPACE, T_COMMENT, T_DOC_COMMENT );
+		$tokens = array();
 
-		$action_count = 0;
-		$filter_count = 0;
-		$current_line = 1;
-		$in_method    = false;
+		foreach ( token_get_all( $source ) as $token ) {
+			$is_array = \is_array( $token );
+			$line     = $is_array ? $token[2] : null;
 
-		foreach ( $tokens as $token ) {
-			// Skip non-array tokens.
-			if ( ! is_array( $token ) ) {
+			if ( null !== $line ) {
+				if ( $line > $end_line ) {
+					break;
+				}
+				if ( $line < $start_line ) {
+					continue;
+				}
+			} elseif ( empty( $tokens ) ) {
+				// Single-char token before we've seen anything in range.
 				continue;
 			}
 
-			list( $token_id, $token_text, $token_line ) = $token;
-
-			// Track current line number.
-			$current_line = $token_line;
-
-			// Check if we're in the target method.
-			if ( $current_line >= $start_line && $current_line <= $end_line ) {
-				$in_method = true;
-			} elseif ( $current_line > $end_line ) {
-				break;
+			if ( $is_array && \in_array( $token[0], $skip, true ) ) {
+				continue;
 			}
 
-			if ( $in_method && T_STRING === $token_id ) {
-				if ( 'add_action' === $token_text ) {
-					++$action_count;
-				} elseif ( 'add_filter' === $token_text ) {
-					++$filter_count;
+			$tokens[] = $is_array ? array( $token[0], $token[1] ) : array( null, $token );
+		}
+
+		// PHP 8+ name tokens (constants don't exist on PHP 7).
+		$name_ids = array( T_STRING );
+		if ( \defined( 'T_NAME_FULLY_QUALIFIED' ) ) {
+			$name_ids[] = T_NAME_FULLY_QUALIFIED;
+		}
+
+		$counts = array(
+			'add_action' => 0,
+			'add_filter' => 0,
+		);
+
+		$total = \count( $tokens );
+
+		for ( $i = 0; $i < $total; $i++ ) {
+			list( $id, $text ) = $tokens[ $i ];
+
+			if ( ! \in_array( $id, $name_ids, true ) ) {
+				continue;
+			}
+
+			$name = ltrim( $text, '\\' );
+
+			if ( ! isset( $counts[ $name ] ) ) {
+				continue;
+			}
+
+			// Must be a call: next token is "(".
+			if ( ! isset( $tokens[ $i + 1 ] ) || '(' !== $tokens[ $i + 1 ][1] ) {
+				continue;
+			}
+
+			$prev = $tokens[ $i - 1 ] ?? array( null, '' );
+
+			// Skip method calls, static calls, and "new add_action(".
+			if ( \in_array( $prev[1], array( '->', '?->', '::' ), true ) || T_NEW === $prev[0] || T_FUNCTION === $prev[0] ) {
+				continue;
+			}
+
+			// PHP 7: "\add_filter" is T_NS_SEPARATOR + T_STRING. Reject "Foo\add_filter".
+			if ( T_NS_SEPARATOR === $prev[0] ) {
+				$prev2 = $tokens[ $i - 2 ] ?? array( null, '' );
+				if ( T_STRING === $prev2[0] || T_NAMESPACE === $prev2[0] ) {
+					continue;
 				}
 			}
+
+			++$counts[ $name ];
 		}
 
 		return array(
-			'actions' => $action_count,
-			'filters' => $filter_count,
+			'actions' => $counts['add_action'],
+			'filters' => $counts['add_filter'],
 		);
 	}
 
@@ -298,7 +337,7 @@ abstract class Base extends PMC_Base {
 	 * @return void
 	 */
 	protected function set_venue( Event $event, string $venue ): void {
-		wp_set_post_terms( $event->event->ID, $venue, Venue::TAXONOMY );
+		wp_set_post_terms( $event->post->ID, $venue, Venue::TAXONOMY );
 	}
 
 	/**
@@ -317,9 +356,9 @@ abstract class Base extends PMC_Base {
 	protected function mock_venue( array $args = array() ): string {
 		$args = wp_parse_args( $args, $this->default_venue_args );
 
-		$venue      = Venue::get_instance();
+		$venue      = Venue_Setup::get_instance();
 		$venue_name = \sanitize_title( $args['name'] );
-		$venue_slug = $venue->get_venue_term_slug( $venue_name );
+		$venue_slug = $venue->term_slug_from_post_name( $venue_name );
 
 		$venue_post = $this->mock->post(
 			array(

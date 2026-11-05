@@ -2,15 +2,20 @@
 /**
  * ActivityPub Transformer for the GatherPress events.
  *
+ * SPDX-FileCopyrightText: 2026 André Menrath <andre.menrath@posteo.de>
+ * SPDX-License-Identifier: AGPL-3.0-only
+ *
+ * @license https://www.gnu.org/licenses/agpl-3.0.html
  * @package GatherPress_ActivityPub
  * @since 1.0.0
- * @license AGPL-3.0-or-later
  */
 
 namespace GatherPress_ActivityPub;
 
+use GatherPress_ActivityPub\Place_Object;
+
 // Exit if accessed directly.
-defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
+\defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
 
 use Activitypub\Activity\Base_Object;
 use Activitypub\Transformer\Post;
@@ -45,6 +50,8 @@ class Venue_Transformer extends Post {
 	 * Return the correct type of an Event.
 	 *
 	 * @return string
+	 *
+	 * @psalm-pure
 	 */
 	public function get_type(): string {
 		return 'Place';
@@ -54,6 +61,8 @@ class Venue_Transformer extends Post {
 	 * Get the event location.
 	 *
 	 * @return string The name of the venue.
+	 *
+	 * @psalm-capabilities read-props
 	 */
 	public function get_name(): string {
 		return $this->item->post_title;
@@ -63,6 +72,8 @@ class Venue_Transformer extends Post {
 	 * The full address of the venue.
 	 *
 	 * @return string|null
+	 *
+	 * @psalm-capabilities read-props
 	 */
 	public function get_address(): ?string {
 		return $this->venue_meta->fullAddress ?? null;
@@ -72,6 +83,8 @@ class Venue_Transformer extends Post {
 	 * Latitude of the venue.
 	 *
 	 * @return float|null
+	 *
+	 * @psalm-capabilities read-props
 	 */
 	public function get_latitude(): ?float {
 		return $this->venue_meta->latitude ?? null;
@@ -81,6 +94,8 @@ class Venue_Transformer extends Post {
 	 * Longitude of the venue.
 	 *
 	 * @return float|null
+	 *
+	 * @psalm-capabilities read-props
 	 */
 	public function get_longitude(): ?float {
 		return $this->venue_meta->longitude ?? null;
@@ -90,6 +105,8 @@ class Venue_Transformer extends Post {
 	 * The telephone number of the venue.
 	 *
 	 * @return string|null
+	 *
+	 * @psalm-capabilities read-props
 	 */
 	public function get_telephone(): ?string {
 		return $this->venue_meta->phone_number ?? null;
@@ -99,6 +116,8 @@ class Venue_Transformer extends Post {
 	 * The website of the venue.
 	 *
 	 * @return string|null
+	 *
+	 * @psalm-capabilities read-props
 	 */
 	public function get_same_as(): ?string {
 		return $this->venue_meta->website ?? null;
@@ -108,10 +127,10 @@ class Venue_Transformer extends Post {
 	 * Generic function that converts an WordPress location object to an ActivityPub-Place object.
 	 *
 	 * @param bool $full_object bool Return an object with all properties set, or a minimal one as used within an `as:Event`s location.
-	 * @return Place|\WP_Error
+	 * @return Place_Object|WP_Error
 	 */
-	public function to_object( $full_object = true ): Base_Object|WP_Error {
-		$activitypub_object = new Place();
+	public function to_object( bool $full_object = true ): Base_Object|WP_Error {
+		$activitypub_object = new Place_Object();
 		$activitypub_object = $this->transform_object_properties( $activitypub_object );
 
 		if ( \is_wp_error( $activitypub_object ) ) {

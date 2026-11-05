@@ -12,7 +12,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@2.35.5
+        uses: shivammathur/setup-php@2.37.1
         with:
           php-version: latest
           coverage: xdebug
@@ -21,16 +21,12 @@ jobs:
         uses: ramsey/composer-install@v3
 
       - name: Install NodeJS
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
-          # Enable built-in functionality for caching and restoring dependencies, which is disabled by default.
-          # The actions/setup-node uses actions/cache under the hood.
-          # https://github.com/actions/setup-node#caching-global-packages-data
-          cache: 'npm'
 
       - name: Install NodeJS dependencies
-        if: steps.cache-node.outputs.cache-hit != 'true'
+        if: steps.cache_node.outputs.cache-hit != 'true'
         run: |
           npm i -g @wordpress/env
           npm install

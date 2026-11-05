@@ -1,15 +1,19 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/wp-env.json",
+	"phpVersion": "8.1",
 	"plugins": [
-		"https://downloads.wordpress.org/plugin/gatherpress.0.32.3.zip",
-		"https://downloads.wordpress.org/plugin/activitypub.7.6.1.zip",
+		"https://downloads.wordpress.org/plugin/gatherpress.0.36.1.zip",
+		"https://downloads.wordpress.org/plugin/activitypub.9.4.1.zip",
 		"."
-	],
-	"themes": [
-		"WordPress/twentytwentyfive"
 	],
 	"config": {
 		"WP_DEBUG": true,
-		"WP_DEBUG_LOG": true
-	}
+		"WP_DEBUG_LOG": true,
+		"WP_DEBUG_DISPLAY": true,
+		"WP_DEVELOPMENT_MODE": "plugin"
+	},
+	"lifecycleScripts": {
+		"afterStart": "npx wp-env run cli wp rewrite structure /%year%/%monthnum%/%postname%/"
+	},
+	"testsEnvironment": false
 }

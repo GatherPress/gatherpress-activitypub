@@ -21,78 +21,68 @@ jobs:
         wordpress-version: ['6.9']
     name: PHPStan – PHP ${{ matrix.php-version }}
     env:
-      extensions: mysql, dom, iconv, json, libxml, zip
-      wordpress-plugins: activitypub, gatherpress
+      php-extensions: mysql, dom, iconv, json, libxml, zip
     steps:
       - name: Checkout
-        uses: https://code.forgejo.org/actions/checkout@v4
+        uses: https://code.forgejo.org/actions/checkout@v6
 
       - name: Cache Composer
-        id: cache-composer
-        uses: https://code.forgejo.org/actions/cache@v4
+        id: cache_composer
+        uses: https://code.forgejo.org/actions/cache@v6
         with:
           path: ./vendor/
           key: ${{ runner.os }}-${{ hashFiles('composer.lock') }}
 
       - name: Setup cache environment for PHP Extensions
-        id: php-extensions-cache
+        id: php_extensions_cache
         uses: https://github.com/shivammathur/cache-extensions@v1
         with:
           php-version: ${{ matrix.php-version }}
-          extensions: ${{ env.extensions }}
-          key: php-extensions-cache-1
+          extensions: ${{ env.php-extensions }}
+          key: php_extensions_cache-1
 
       - name: Cache PHP extensions
-        uses: https://code.forgejo.org/actions/cache@v4
+        uses: https://code.forgejo.org/actions/cache@v5
         with:
-          path: ${{ steps.php-extensions-cache.outputs.dir }}
-          key: ${{ steps.php-extensions-cache.outputs.key }}
-          restore-keys: ${{ steps.php-extensions-cache.outputs.key }}
+          path: ${{ steps.php_extensions_cache.outputs.dir }}
+          key: ${{ steps.php_extensions_cache.outputs.key }}
+          restore-keys: ${{ steps.php_extensions_cache.outputs.key }}
 
       - name: Setup PHP
-        uses: https://github.com/shivammathur/setup-php@2.35.5
+        uses: https://github.com/shivammathur/setup-php@2.37.1
         with:
           php-version: ${{ matrix.php-version }}
-          extensions: ${{ env.extensions }}
+          extensions: ${{ env.php-extensions }}
           coverage: none
           tools: composer, cs2pr
-        env:
-          GITHUB_TOKEN: ${{ secrets.ACCESS_TOKEN_FOR_GITHUB }}
 
       - name: Install Composer dependencies for PHP
-        if: steps.cache-composer.outputs.cache-hit != 'true'
+        if: steps.cache_composer.outputs.cache-hit != 'true'
         uses: https://github.com/ramsey/composer-install@v3
-        env:
-          COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ secrets.ACCESS_TOKEN_FOR_GITHUB }}"}}'
-          GITHUB_TOKEN: ${{ env.ACCESS_TOKEN_FOR_GITHUB }}
 
       - name: Get cache key for WordPress
-        uses: https://code.forgejo.org/linos/setup-wordpress@v1.2.2
-        id: wordpress-info
+        uses: https://code.forgejo.org/linos/setup-wordpress@v2.2.3
+        id: wordpress_info
         with:
-          wordpress-plugins: ${{ env.wordpress-plugins }}
-          setup-core: false
-          setup-tests: false
-          only-output-cache-key: true
+          install-core: 'false'
+          install-tests: 'false'
+          only-output-cache-key: 'true'
 
-      - name: Cache WordPress setup including PHPUNit and plugins
-        id: cache-wordpress
-        uses: https://code.forgejo.org/actions/cache@v4
+      - name: Cache WordPress install
+        id: cache_wordpress
+        uses: https://code.forgejo.org/actions/cache@v5
         with:
-          path: ${{ steps.wordpress-info.outputs.wordpress-dir }}
-          key: ${{ steps.wordpress-info.outputs.cache-key }}
+          path: ${{ steps.wordpress_info.outputs.wordpress-dir }}
+          key: ${{ steps.wordpress_info.outputs.cache-key }}
 
-      - name: Setup WordPress
-        if: steps.cache-wordpress.outputs.cache-hit != 'true'
-        uses: https://code.forgejo.org/linos/setup-wordpress@v1.2.2
+      - name: Setup WordPress (only plugins needed, WordPress core covered by 'szepeviktor/phpstan-wordpress')
+        if: steps.cache_wordpress.outputs.cache-hit != 'true'
+        uses: https://code.forgejo.org/linos/setup-wordpress@v2.2.3
         id: wordpress-setup
         with:
-          wordpress-plugins: ${{ env.wordpress-plugins }}
-          setup-core: false
-          setup-tests: false
-        env:
-          COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ secrets.ACCESS_TOKEN_FOR_GITHUB }}"}}'
-          GITHUB_TOKEN: ${{ env.ACCESS_TOKEN_FOR_GITHUB }}
+          install-core: 'false'
+          install-tests: 'false'
+          setup: 'false'
 
       - name: Running PHPStan Analyze
         if: ${{ success() || failure() }}

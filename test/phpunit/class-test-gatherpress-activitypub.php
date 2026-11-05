@@ -2,9 +2,13 @@
 /**
  * Class handles unit tests for gatherpress-activitypub.php
  *
+ * SPDX-FileCopyrightText: 2026 André Menrath <andre.menrath@posteo.de>
+ * SPDX-License-Identifier: AGPL-3.0-only
+ *
+ * @license https://www.gnu.org/licenses/agpl-3.0.html
  * @package GatherPress_ActivityPub
+ * @subpackage Tests
  * @since 1.0.0
- * @license AGPL-3.0-or-later
  */
 
 namespace GatherPress_ActivityPub\Tests;
