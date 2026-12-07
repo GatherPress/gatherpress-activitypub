@@ -22,6 +22,7 @@ use Activitypub\Transformer\Post;
 use DateTimeZone;
 use GatherPress\Core\Event\Event;
 use GatherPress\Core\Rsvp\Rsvp;
+use GatherPress\Core\Topic;
 use GatherPress\Core\Venue\Setup as Venue_Setup;
 use GatherPress\Core\Venue\Venue;
 use GatherPress_ActivityPub\Event_Object;
@@ -226,6 +227,29 @@ class Event_Transformer extends Post {
 		);
 
 		return $attendees;
+	}
+
+	/**
+	 * Get Hashtags, Mentions and Categories.
+	 *
+	 * Calls the Default get_tag of the ActivityPub plugin an adds GatherPress Topics.
+	 *
+	 * @return array The list of tags.
+	 */
+	protected function get_tag() {
+		$tags = parent::get_tag();
+
+		$topic_terms = \get_the_terms( $this->item->ID, Topic::TAXONOMY );
+
+		if ( false === $topic_terms || \is_wp_error( $topic_terms ) ) {
+			return $tags;
+		}
+
+		foreach ( $topic_terms as $topic_term ) {
+			$tags[] = ( new Topic_Transformer( $topic_term ) )->to_object()->to_array( false );
+		}
+
+		return $tags;
 	}
 
 	/**

@@ -16,6 +16,7 @@ namespace GatherPress_ActivityPub\Tests;
 use DateTime;
 use DateTimeZone;
 use GatherPress\Core\Event\Event;
+use GatherPress\Core\Topic;
 use GatherPress_ActivityPub\Event_Transformer;
 use ReflectionMethod;
 
@@ -383,6 +384,54 @@ class Test_Event_Transformer extends Base {
 		$method->setAccessible( true );
 
 		$this->assertSame( $expected, $method->invoke( $transformer, $record ) );
+	}
+
+	/**
+	 * GatherPress Topics assigned to an Event should appear in tag.
+	 *
+	 * @covers ::get_tag
+	 */
+	public function test_gatherpress_topics_are_in_tag() {
+		$event = $this->create_event( 'Europe/Vienna', array() );
+
+		$topic = self::factory()->term->create_and_get(
+			array(
+				'taxonomy'    => Topic::TAXONOMY,
+				'name'        => 'Music',
+				'description' => 'A topic about Music.',
+				'slug'        => 'music',
+			)
+		);
+
+		\wp_set_object_terms(
+			$event->post->ID,
+			array( $topic->term_id ),
+			Topic::TAXONOMY
+		);
+
+		$event_array = $this->transformer_for( $event )->to_object()->to_array();
+
+		$this->assertArrayHasKey( 'tag', $event_array );
+
+		$tags = $event_array['tag'];
+
+		$topic_tag = array_values(
+			array_filter(
+				$tags,
+				static fn( $tag ) => (
+					isset( $tag['type'], $tag['name'] )
+					&& 'Category' === $tag['type']
+					&& 'Music' === $tag['name']
+				)
+			)
+		);
+
+		$this->assertCount( 1, $topic_tag );
+		$this->assertSame( 'A topic about Music.', $topic_tag[0]['summary'] );
+		$this->assertSame(
+			'https://w3id.org/fep/2fa1#Topic',
+			$topic_tag[0]['inScheme']
+		);
 	}
 
 	/**
