@@ -13,6 +13,7 @@ Dockerfile  export-ignore
 docs  export-ignore
 FEDERATION.md  export-ignore
 Gruntfile.js  export-ignore
+local export-ignore
 node_modules  export-ignore
 package.json  export-ignore
 package-lock.json  export-ignore

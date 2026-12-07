@@ -109,10 +109,16 @@ function gatherpress_activitypub_setup(): void {
 	}
 
 	GatherPress_ActivityPub\Setup::get_instance();
+
+	if ( 'local' === wp_get_environment_type() ) {
+		$loader_file = __DIR__ . '/local/load.php';
+		if ( \file_exists( $loader_file ) && \is_readable( $loader_file ) ) {
+			require_once $loader_file;
+		}
+	}
 }
 
 add_action( 'plugins_loaded', 'gatherpress_activitypub_setup' );
-
 
 /**
  * Announce this plugin to GatherPress's coexistence guard.
@@ -130,3 +136,4 @@ function gatherpress_activitypub_register_coexistence_guard(): void {
 	do_action( 'gatherpress_register_coexistence_guard', 'gatherpress-activitypub', 'GatherPress ActivityPub', __FILE__ );
 }
 add_action( 'plugins_loaded', 'gatherpress_activitypub_register_coexistence_guard' );
+

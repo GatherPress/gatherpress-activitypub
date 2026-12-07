@@ -19,7 +19,7 @@
 		"url": "https://codeberg.org/Event-Federation/gatherpress-activitypub/issues"
 	},
 	"devDependencies": {
-		"@wordpress/env": "11.17.0",
+		"@wordpress/env": "12.1.0",
 		"@wordpress/i18n": "6.30.0",
 		"@wordpress/scripts": "33.0.0"
 	},
@@ -48,7 +48,9 @@
 		"pretest:unit:php": "wp-env start --config .wp-env.json --xdebug",
 		"test:phpunit": "wp-env run --config .wp-env.json cli /var/www/html/wp-content/plugins/gatherpress-activitypub/vendor/bin/phpunit -c /var/www/html/wp-content/plugins/gatherpress-activitypub/phpunit.xml.dist --coverage-clover=coverage.xml --coverage-html=build/coverage-report",
 		"test:phpunit-debug": "wp-env run --config .wp-env.json cli /var/www/html/wp-content/plugins/gatherpress-activitypub/vendor/bin/phpunit -c /var/www/html/wp-content/plugins/gatherpress-activitypub/phpunit.xml.dist",
-		"env:start": "wp-env start --xdebug"
+		"env:start": "wp-env --config .wp-env.json start --xdebug",
+		"env:reset": "wp-env --config .wp-env.json reset",
+		"wp-env": "wp-env --config .wp-env.json"
 	},
 	"devEngines": {
 		"packageManager": {

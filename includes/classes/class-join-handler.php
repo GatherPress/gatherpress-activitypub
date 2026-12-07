@@ -40,7 +40,7 @@ class Join_Handler {
 	 * Initialize the class, registering the handler for incoming `Join` activities to the ActivityPub plugin.
 	 */
 	public static function init(): void {
-		\add_action( 'activitypub_inbox_shared_join', array( self::class, 'handle_join' ), 15, 2 );
+		\add_action( 'activitypub_handled_inbox_join', array( self::class, 'handle_join' ), 15, 2 );
 		\add_action( 'gatherpress_activitypub_handled_rsvp', array( self::class, 'queue_join_response' ), 10, 4 );
 		\add_filter( 'activitypub_validate_object', array( self::class, 'validate_object' ), 10, 3 );
 	}
@@ -69,13 +69,20 @@ class Join_Handler {
 		$identity               = new Rsvp_Identity( Rsvp_Identity_Type::URL, $remote_actor->get_id() );
 		$identity->display_name = $remote_actor->get_name();
 
+		$enable_anonymous_rsvp = \get_post_meta( $post_id, 'gatherpress_enable_anonymous_rsvp', true );
+		$is_activity_anonymous = self::is_activity_anonymous( $activity );
+
+		if ( ! $enable_anonymous_rsvp && $is_activity_anonymous ) {
+			return;
+		}
+
 		$rsvp_state = $rsvp->process(
 			new Rsvp_Intent(
 				new Rsvp_Data(
 					$identity,
 					Rsvp_Status::ATTENDING,
 					self::extract_number_of_guests( $activity ),
-					self::is_activity_anonymous( $activity )
+					$is_activity_anonymous
 				),
 				new ActivityPub_Rsvp_Provider()
 			)
@@ -138,17 +145,11 @@ class Join_Handler {
 			)
 		);
 
-		$result = array(
-			'type' => $type,
-			'name' => 'TODO',
-		);
-
 		$activity = new Activity();
 		$activity->set_type( $type );
 		$activity->set_actor( Actors::get_by_id( $user_id )->get_id() );
 		$activity->set_object( $activity_object );
 		$activity->set_to( array( $actor ) );
-		$activity->set_result( $result );
 
 		add_to_outbox( $activity, null, $user_id, ACTIVITYPUB_CONTENT_VISIBILITY_PRIVATE );
 	}

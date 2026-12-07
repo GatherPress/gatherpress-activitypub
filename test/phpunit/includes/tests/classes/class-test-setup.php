@@ -56,7 +56,7 @@ class Test_Setup extends Base {
 			),
 			array(
 				'type'     => 'filter',
-				'name'     => sprintf( 'plugin_action_links_%s/%s', basename( GATHERPRESS_ACTIVITYPUB_PATH ), basename( GATHERPRESS_ACTIVITYPUB_FILE ) ),
+				'name'     => \sprintf( 'plugin_action_links_%s/%s', basename( GATHERPRESS_ACTIVITYPUB_PATH ), basename( GATHERPRESS_ACTIVITYPUB_FILE ) ),
 				'priority' => 10,
 				'callback' => array( $instance, 'filter_plugin_action_links' ),
 			),
@@ -65,6 +65,12 @@ class Test_Setup extends Base {
 				'name'     => 'gatherpress_register_rsvp_types',
 				'priority' => 10,
 				'callback' => array( $instance, 'register_activitypub_rsvp_provider' ),
+			),
+			array(
+				'type'     => 'action',
+				'name'     => 'init',
+				'priority' => 10,
+				'callback' => array( $instance, 'setup_features' ),
 			),
 		);
 
