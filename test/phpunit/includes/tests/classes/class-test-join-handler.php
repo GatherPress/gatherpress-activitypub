@@ -168,13 +168,13 @@ class Test_Join_Handler extends Base_Test {
 	 * @covers ::init
 	 */
 	public function test_init_registers_hook() {
-		\remove_all_actions( 'activitypub_handled_inbox_create' );
+		\remove_all_actions( 'activitypub_handled_inbox_join' );
 
 		Join_Handler::init();
 
 		$this->assertSame(
 			15,
-			\has_action( 'activitypub_handled_inbox_create', array( Join_Handler::class, 'handle_join' ) )
+			\has_action( 'activitypub_handled_inbox_join', array( Join_Handler::class, 'handle_join' ) )
 		);
 	}
 

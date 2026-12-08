@@ -99,4 +99,13 @@ class Event_Object extends Base_Object {
 	 * @var string|null
 	 */
 	protected $ical;
+
+	/**
+	 * URL to an iCal file.
+	 *
+	 * @context https://w3id.org/fep/8a8e/joinMOde
+	 *
+	 * @var string|null
+	 */
+	protected $join_mode;
 }

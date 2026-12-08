@@ -230,13 +230,40 @@ class Event_Transformer extends Post {
 	}
 
 	/**
+	 * Get the Interaction Policy.
+	 *
+	 * @see https://docs.gotosocial.org/en/latest/federation/interaction_policy/
+	 *
+	 * @return array The interaction policy.
+	 */
+	public function get_interaction_policy(): array {
+		$interaction_policy = parent::get_interaction_policy();
+
+		$enable_anonymous_rsvp = \get_post_meta( $this->item->ID, 'gatherpress_enable_anonymous_rsvp', true );
+		$rsvp_enabled          = \get_post_meta( $this->item->ID, 'gatherpress_enable_rsvp', true );
+
+		if ( ! $rsvp_enabled ) {
+			return $interaction_policy;
+		}
+
+		$public = 'https://www.w3.org/ns/activitystreams#Public';
+
+		$interaction_policy['canAttend'] = array(
+			'automaticApproval' => $public,
+			'requiredAudience'  => $enable_anonymous_rsvp ? $this->get_attributed_to() : $public,
+		);
+
+		return $interaction_policy;
+	}
+
+	/**
 	 * Get Hashtags, Mentions and Categories.
 	 *
 	 * Calls the Default get_tag of the ActivityPub plugin an adds GatherPress Topics.
 	 *
 	 * @return array The list of tags.
 	 */
-	protected function get_tag() {
+	protected function get_tag(): array {
 		$tags = parent::get_tag();
 
 		$topic_terms = \get_the_terms( $this->item->ID, Topic::TAXONOMY );
@@ -250,6 +277,21 @@ class Event_Transformer extends Post {
 		}
 
 		return $tags;
+	}
+
+	/**
+	 * Get the {@link https://w3id.org/fep/8a8e/joinMode joinMode} property.
+	 *
+	 * @return string
+	 */
+	public function get_join_mode(): string {
+		$rsvp_enabled = \get_post_meta( $this->item->ID, 'gatherpress_enable_rsvp', true );
+
+		if ( ! $rsvp_enabled ) {
+			return 'none';
+		}
+
+		return 'free';
 	}
 
 	/**

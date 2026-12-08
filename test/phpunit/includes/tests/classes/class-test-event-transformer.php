@@ -87,6 +87,7 @@ class Test_Event_Transformer extends Base {
 	 * @covers ::get_end_time
 	 * @covers ::get_timezone
 	 * @covers ::get_location
+	 * @covers ::get_interaction_policy
 	 */
 	public function test_transform_of_basic_event() {
 		$timezone_string = 'Europe/Vienna';
@@ -104,6 +105,9 @@ class Test_Event_Transformer extends Base {
 		$this->assertSame( $end_time->format( 'Y-m-d\TH:i:sP' ), $event_array['endTime'], 'End time must include the correct offset' );
 		$this->assertSame( $timezone_string, $event_array['timezone'], 'The event should have the correct timezone' );
 		$this->assertArrayNotHasKey( 'location', $event_array, 'No location must be present without venue' );
+		$this->assertArrayHasKey( 'interactionPolicy', $event_array, 'Interaction policy must be set on Event.' );
+		$this->assertIsArray( $event_array['interactionPolicy'], 'Interaction policy must be an array.' );
+		$this->assertArrayHasKey( 'canAttend', $event_array['interactionPolicy'], 'Interaction policy must define canAttend.' );
 	}
 
 	/**
@@ -433,6 +437,42 @@ class Test_Event_Transformer extends Base {
 			$topic_tag[0]['inScheme']
 		);
 	}
+
+	/**
+	 * Test interaction Policy.
+	 *
+	 * @covers ::get_join_mode
+	 * @covers ::get_interaction_policy
+	 */
+	public function test_get_interaction_policy() {
+		$event       = $this->create_event();
+		$event_array = $this->transformer_for( $event )->to_object()->to_array();
+
+		// Default RSVP settings: open attending.
+		$this->assertSame( 'free', $event_array['joinMode'], 'Join mode must be set to free for an open rsvp event.' );
+		$this->assertArrayHasKey( 'interactionPolicy', $event_array, 'Interaction policy must be set on Event.' );
+		$this->assertIsArray( $event_array['interactionPolicy'], 'Interaction policy must be an array.' );
+		$this->assertArrayHasKey( 'canAttend', $event_array['interactionPolicy'], 'Interaction policy must define canAttend.' );
+		$this->assertIsArray( $event_array['interactionPolicy']['canAttend'], 'Interaction policy > canAttend must be an array.' );
+		$this->assertArrayHasKey( 'automaticApproval', $event_array['interactionPolicy']['canAttend'], 'canAttend must have automaticApproval set.' );
+		$this->assertArrayHasKey( 'requiredAudience', $event_array['interactionPolicy']['canAttend'], 'canAttend must have requiredAudience set.' );
+		$this->assertSame( 'https://www.w3.org/ns/activitystreams#Public', $event_array['interactionPolicy']['canAttend']['automaticApproval'], 'Per default attends are automatically approved.' );
+		$this->assertSame( 'https://www.w3.org/ns/activitystreams#Public', $event_array['interactionPolicy']['canAttend']['requiredAudience'], 'Per default attends are required to be public.' );
+
+		// Make RSVP anonymous available.
+		\update_post_meta( $event->post->ID, 'gatherpress_enable_anonymous_rsvp', true );
+		$event_array = $this->transformer_for( $event )->to_object()->to_array();
+
+		$this->assertSame( $event_array['attributedTo'], $event_array['interactionPolicy']['canAttend']['requiredAudience'], 'When anonymous RSVP is enabled only the owner is required to be in the audience of an attend activity.' );
+
+		// Disable RSVP on this event.
+		\update_post_meta( $event->post->ID, 'gatherpress_enable_rsvp', 0 );
+		$event_array = $this->transformer_for( $event )->to_object()->to_array();
+
+		$this->assertArrayNotHasKey( 'canAttend', $event_array['interactionPolicy'], 'Interaction policy should not define canAttend at all when RSVP is disabled.' );
+		$this->assertSame( 'none', $event_array['joinMode'], 'The joinMode property must be set to None attendee management is disabled' );
+	}
+
 
 	/**
 	 * Data provider for test_rsvp_to_actor_fallbacks.

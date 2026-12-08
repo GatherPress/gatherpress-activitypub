@@ -221,8 +221,8 @@ class Test_ActivityPub_Rsvp_Provider extends \WP_UnitTestCase {
 	 */
 	public function data_display_name_fallbacks(): array {
 		return array(
-			'name is null'                  => array( array( 'name' => null ), 'linos' ),
-			'name is empty string'          => array( array( 'name' => '' ), 'linos' ),
+			'name is null'         => array( array( 'name' => null ), 'linos' ),
+			'name is empty string' => array( array( 'name' => '' ), 'linos' ),
 		);
 	}
 
