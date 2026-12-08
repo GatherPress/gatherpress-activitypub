@@ -45,9 +45,10 @@
 		"plugin-zip": "wp-scripts plugin-zip",
 		"start": "wp-scripts start",
 		"stubs": "node .psalm/generate-stubs.mjs",
-		"pretest:unit:php": "wp-env start --config .wp-env.json --xdebug",
-		"test:phpunit": "wp-env run --config .wp-env.json cli /var/www/html/wp-content/plugins/gatherpress-activitypub/vendor/bin/phpunit -c /var/www/html/wp-content/plugins/gatherpress-activitypub/phpunit.xml.dist --coverage-clover=coverage.xml --coverage-html=build/coverage-report",
-		"test:phpunit-debug": "wp-env run --config .wp-env.json cli /var/www/html/wp-content/plugins/gatherpress-activitypub/vendor/bin/phpunit -c /var/www/html/wp-content/plugins/gatherpress-activitypub/phpunit.xml.dist",
+		"pretest:phpunit": "wp-env start --config .wp-env.test.json",
+		"pretest:phpunit-debug": "wp-env start --config .wp-env.test.json --xdebug",
+		"test:phpunit": "wp-env run --config .wp-env.test.json cli /var/www/html/wp-content/plugins/gatherpress-activitypub/vendor/bin/phpunit -c /var/www/html/wp-content/plugins/gatherpress-activitypub/phpunit.xml.dist --coverage-clover=coverage.xml --coverage-html=build/coverage-report",
+		"test:phpunit-debug": "wp-env run --config .wp-env.test.json cli /var/www/html/wp-content/plugins/gatherpress-activitypub/vendor/bin/phpunit -c /var/www/html/wp-content/plugins/gatherpress-activitypub/phpunit.xml.dist",
 		"env:start": "wp-env --config .wp-env.json start --xdebug",
 		"env:reset": "wp-env --config .wp-env.json reset",
 		"wp-env": "wp-env --config .wp-env.json"

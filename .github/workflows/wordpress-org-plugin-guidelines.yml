@@ -63,6 +63,18 @@ jobs:
             ./node_modules
           key: ${{ steps.node_modules_cache.outputs.cache-primary-key }}
 
+      - name: Pin plugin dependencies
+        run: |
+          cat > .wp-env.override.json <<'EOF'
+          {
+            "phpVersion": "8.1",
+            "plugins": [
+              "https://downloads.wordpress.org/plugin/activitypub.9.5.0.zip",
+              "https://downloads.wordpress.org/plugin/gatherpress.0.37.0.zip"
+            ]
+          }
+          EOF
+
       - name: Build plugin
         run: |
           wp dist-archive . ./gatherpress-activitypub.zip
@@ -73,4 +85,3 @@ jobs:
         uses: wordpress/plugin-check-action@v1
         with:
           build-dir: './tmp-build/gatherpress-activitypub'
-          wp-version: 'trunk'
