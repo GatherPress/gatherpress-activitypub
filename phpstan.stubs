@@ -9,4 +9,5 @@ namespace {
     define( 'GATHERPRESS_ACTIVITYPUB_PATH', './' );
     define( 'GATHERPRESS_ACTIVITYPUB_FILE', './gatherpress-activitypub.php' );
     define( 'GATHERPRESS_ACTIVITYPUB_VERSION', '' );
+    define( 'ACTIVITYPUB_PLUGIN_DIR', '/var/www/html/wp-content/plugins/activitypub/' );
 }

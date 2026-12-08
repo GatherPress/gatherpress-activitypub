@@ -89,7 +89,7 @@ class Join_Handler {
 		);
 
 		if ( $rsvp_state?->comment->comment_ID ) {
-			\update_comment_meta( $rsvp_state?->comment->comment_ID, '_activitypub_remote_actor_id', $remote_actor_post->ID );
+			\update_comment_meta( (int) $rsvp_state->comment->comment_ID, '_activitypub_remote_actor_id', $remote_actor_post->ID );
 		}
 
 		/**

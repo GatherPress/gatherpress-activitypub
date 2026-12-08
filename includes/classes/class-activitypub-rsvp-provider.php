@@ -150,11 +150,11 @@ class ActivityPub_Rsvp_Provider extends Base_Rsvp_Provider {
 
 		$url = Remote_Actors::get_avatar_url( $post->ID );
 
-		if ( ACTIVITYPUB_PLUGIN_URL . 'assets/img/mp.jpg' === $url ) {
+		if ( ACTIVITYPUB_PLUGIN_URL . 'assets/img/mp.jpg' === $url || '' === $url ) {
 			return null;
 		}
 
-		return ( \is_string( $url ) && '' !== $url ) ? $url : null;
+		return $url;
 	}
 
 	/**
