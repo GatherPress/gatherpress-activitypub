@@ -81,6 +81,7 @@ class Setup {
 
 		if ( $settings->get( 'activitypub_rsvp_enabled' ) ) {
 			Join_Handler::init();
+			Cancel_Attendance_Handler::init();
 		}
 	}
 

@@ -9,7 +9,7 @@ includes:
 parameters:
 	bootstrapFiles:
 		# Constants, functions, etc. used by the Event Bridge For ActivityPub
-		- phpstan.stubs
+		- %currentWorkingDirectory%/phpstan.stubs
 
 	parallel:
 		maximumNumberOfProcesses: 1
