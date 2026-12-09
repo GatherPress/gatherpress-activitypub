@@ -33,6 +33,5 @@ jobs:
 
       - name: Running PHPUnit Tests
         run: |
-          npm run pretest:phpunit
           npm run test:phpunit
         if: ${{ success() || failure() }}
