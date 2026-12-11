@@ -108,4 +108,14 @@ class Event_Object extends Base_Object {
 	 * @var string|null
 	 */
 	protected $join_mode;
+
+
+	/**
+	 * URL to an iCal file.
+	 *
+	 * @context https://w3id.org/fep/8a8e/isAllDayEvent
+	 *
+	 * @var string|null
+	 */
+	protected $is_all_day_event;
 }

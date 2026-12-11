@@ -173,10 +173,10 @@ class Event_Transformer extends Post {
 			return null;
 		}
 
-		// Get site timezone string.
-		$timezone_string = \wp_timezone_string();
+		// Get the events timezone string. Might also return UTC offsets.
+		$timezone_string = $this->gp_event->get_timezone();
 
-		// Validate against known timezone identifiers.
+		// Validate against known timezone identifiers to remove potential values that are just UTC offsets.
 		if ( \in_array( $timezone_string, DateTimeZone::listIdentifiers(), true ) ) {
 			// Cache and return valid timezone identifier string.
 			$this->timezone_string = $timezone_string;
@@ -292,6 +292,16 @@ class Event_Transformer extends Post {
 		}
 
 		return 'free';
+	}
+
+	/**
+	 * Get whether this is an all day event.
+	 *
+	 * @link https://w3id.org/fep/8a8e/isAllDayEvent
+	 * @return bool
+	 */
+	public function get_is_all_day_event(): bool {
+		return $this->gp_event->is_all_day();
 	}
 
 	/**
