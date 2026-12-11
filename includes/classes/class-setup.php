@@ -167,12 +167,12 @@ class Setup {
 		}
 
 		// If the current data object is a GatherPress WordPress event post.
-		if ( Event::POST_TYPE === $data->post_type ) {
+		if ( \post_type_supports( $data->post_type, Event::SUPPORT ) ) {
 			return new Event_Transformer( $data );
 		}
 
 		// If the current data object is a GatherPress WordPress event post.
-		if ( Venue::POST_TYPE === $data->post_type ) {
+		if ( \post_type_supports( $data->post_type, Venue::SUPPORT ) ) {
 			return new Venue_Transformer( $data );
 		}
 
