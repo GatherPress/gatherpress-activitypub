@@ -49,9 +49,14 @@ class Join_Handler {
 	 * Handle incoming "Create" activities.
 	 *
 	 * @param array $activity The activity-object.
-	 * @param int[] $user_ids  The id of the local blog-user.
+	 * @param int[] $user_ids The id of the local blog-user.
 	 */
 	public static function handle_join( array $activity, array $user_ids ): void {
+		// If the owner of the event is not in the audience of the attend activity this abort.
+		if ( empty( $user_ids ) ) {
+			return;
+		}
+
 		$post_id = \url_to_postid( object_to_uri( $activity['object'] ) );
 
 		$remote_actor_post = Remote_Actors::fetch_by_uri( $activity['actor'] );
