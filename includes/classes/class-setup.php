@@ -82,6 +82,7 @@ class Setup {
 		if ( $settings->get( 'activitypub_rsvp_enabled' ) ) {
 			Join_Handler::init();
 			Cancel_Attendance_Handler::init();
+			\add_action( 'admin_notices', array( $this, 'check_default_anonymous_rsvp_setting' ) );
 		}
 	}
 
@@ -197,6 +198,42 @@ class Setup {
 					. esc_html__( 'Settings', 'gatherpress-activitypub' ) . '</a>',
 			),
 			$actions
+		);
+	}
+
+	/**
+	 * Check whether anonymous RSVP is the default.
+	 *
+	 * This is risky when ActivityPub RSVP is enabled because currently all ActivityPub
+	 * implementations only use anonymous RSVP, and that will fail.
+	 *
+	 * @return void
+	 */
+	public function check_default_anonymous_rsvp_setting(): void {
+		$settings = Settings::get_instance();
+
+		if ( $settings->get( 'gatherpress_anonymous_rsvp' ) || ! $settings->get( 'activitypub_rsvp_enabled' ) ) {
+			return;
+		}
+
+		$settings_url = \admin_url(
+			\sprintf(
+				'edit.php?post_type=%s&page=%s',
+				Event::POST_TYPE,
+				Utility::prefix_key( 'gatherpress_rsvp_settings' )
+			)
+		);
+
+		\wp_admin_notice(
+			\sprintf(
+				/* translators: %s: URL of the GatherPress settings page (RSVP tab). */
+				__( 'Anonymous RSVP is currently the default. With ActivityPub RSVP enabled, this can cause problems: ActivityPub platforms mostly only send anonymous RSVPs, and these will be rejected. You can change this in the <a href="%s">GatherPress settings (RSVP tab)</a>.', 'gatherpress-activitypub' ),
+				esc_url( $settings_url )
+			),
+			array(
+				'type'        => 'warning',
+				'dismissible' => true,
+			)
 		);
 	}
 }
