@@ -8,8 +8,7 @@
  * Version:          1.0.0
  * Requires PHP:     8.1
  * Text Domain:      gatherpress-activitypub
- * Domain Path:      /languages
- * License:          AGPL-3.0-or-later
+ * License:          AGPL-3.0-only
  * License URI:      https://www.gnu.org/licenses/agpl-3.0.html
  * Requires Plugins: activitypub, gatherpress
  *

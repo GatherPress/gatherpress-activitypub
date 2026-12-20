@@ -3,11 +3,47 @@ SPDX-PackageName = "WordPress – GatherPress ActivityPub"
 SPDX-PackageSupplier = "André Menrath <andre.menrath@posteo.de>"
 SPDX-PackageDownloadLocation = "https://wordpress.org/plugins/gatherpress-activitypub/"
 
+# Plugin code, build output and developer docs
+[[annotations]]
+path = ["build/**", "**.json", "**.js", "TODO.md", "docs/developer/README.md"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 André Menrath <andre.menrath@posteo.de>"
+SPDX-License-Identifier = "AGPL-3.0-only"
+
+# Config, CI, dotfiles, ...
+[[annotations]]
+path = [
+  ".forgejo/workflows/**",
+  ".github/workflows/**",
+  ".gitattributes",
+  ".gitignore",
+  ".nvmrc",
+  ".distignore",
+  "phpstan.neon.dist",
+  "phpstan.stubs",
+  "psalm.xml",
+  "phpunit.xml",
+  "phpunit.xml.dist",
+  "phpcs.xml",
+  "composer.lock",
+  "README.md",
+  "readme.txt",
+  "CHANGELOG.md",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 André Menrath <andre.menrath@posteo.de>"
+SPDX-License-Identifier = "CC0-1.0"
+
+# WordPress.org assets
 [[annotations]]
 path = ".wordpress-org/**"
-SPDX-FileCopyrightText = "2026 André Menrath <andre.menrath@posteo.de>"
+SPDX-FileCopyrightText = [
+  "2026 André Menrath <andre.menrath@posteo.de>",
+  "2024 Anna Prem <anna.prem@gmx.at>",
+]
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
+# Third-party files
 [[annotations]]
 path = ".wordpress-org/src/Fediverse_logo_proposal.svg"
 SPDX-FileCopyrightText = "2018 Eukombos"
@@ -19,92 +55,6 @@ SPDX-FileCopyrightText = "2017 mray"
 SPDX-License-Identifier = "CC0-1.0"
 
 [[annotations]]
-path = "build/**"
-SPDX-FileCopyrightText = "2026 André Menrath <andre.menrath@posteo.de>"
-SPDX-License-Identifier = "AGPL-3.0-only"
-
-[[annotations]]
-path = "src/**/block.json"
-SPDX-FileCopyrightText = "2026 André Menrath <andre.menrath@posteo.de>"
-SPDX-License-Identifier = "AGPL-3.0-only"
-
-[[annotations]]
-path = "**.json"
-SPDX-FileCopyrightText = "2026 André Menrath <andre.menrath@posteo.de>"
-SPDX-License-Identifier = "AGPL-3.0-only"
-
-[[annotations]]
-path = "**.js"
-SPDX-FileCopyrightText = "2026 André Menrath <andre.menrath@posteo.de>"
-SPDX-License-Identifier = "AGPL-3.0-only"
-
-[[annotations]]
-path = ".wordpress-org/**"
-SPDX-FileCopyrightText = "2024 Anna Prem <anna.prem@gmx.at>"
-SPDX-License-Identifier = "CC-BY-SA-4.0"
-
-[[annotations]]
-path = "README.md"
-SPDX-FileCopyrightText = "2026 André Menrath <andre.menrath@posteo.de>"
-SPDX-License-Identifier = "CC0-1.0"
-
-[[annotations]]
-path = "readme.txt"
-SPDX-FileCopyrightText = "2026 André Menrath <andre.menrath@posteo.de>"
-SPDX-License-Identifier = "CC0-1.0"
-
-[[annotations]]
-path = "composer.lock"
-SPDX-FileCopyrightText = "2026 André Menrath <andre.menrath@posteo.de>"
-SPDX-License-Identifier = "CC0-1.0"
-
-[[annotations]]
-path = "phpunit.xml"
-SPDX-FileCopyrightText = "2026 André Menrath <andre.menrath@posteo.de>"
-SPDX-License-Identifier = "CC0-1.0"
-
-[[annotations]]
-path = "phpcs.xml"
-SPDX-FileCopyrightText = "2026 André Menrath <andre.menrath@posteo.de>"
-SPDX-License-Identifier = "CC0-1.0"
-
-[[annotations]]
-path = "phpcs.xml"
-SPDX-FileCopyrightText = "2026 André Menrath <andre.menrath@posteo.de>"
-SPDX-License-Identifier = "CC0-1.0"
-
-[[annotations]]
-path = ".distignore"
-SPDX-FileCopyrightText = "2026 André Menrath <andre.menrath@posteo.de>"
-SPDX-License-Identifier = "CC0-1.0"
-
-[[annotations]]
-path = ".distignore"
-SPDX-FileCopyrightText = "2026 André Menrath <andre.menrath@posteo.de>"
-SPDX-License-Identifier = "CC0-1.0"
-
-[[annotations]]
-path = "assets/img/acknowledgement-NLnet.svg"
-SPDX-FileCopyrightText = "2025 NLnet foundation <@nlnet@nlnet.nl>"
-SPDX-License-Identifier = "CC0-1.0"
-
-[[annotations]]
-path = "assets/img/acknowledgement-NGI0Core.svg"
-SPDX-FileCopyrightText = "2025 NLnet foundation <@nlnet@nlnet.nl>"
-SPDX-License-Identifier = "CC0-1.0"
-
-[[annotations]]
-path = "**/phpunit.xml*"
-SPDX-FileCopyrightText = "2018 Eukombos"
-SPDX-License-Identifier = "CC0-1.0"
-
-# Derived from git-cliff examples/keepachangelog.toml
-[[annotations]]
-path = "cliff.toml"
-SPDX-FileCopyrightText = "2026 git-cliff contributors"
-SPDX-License-Identifier = "Apache-2.0"
-
-[[annotations]]
-path = "CHANGELOG.md"
-SPDX-FileCopyrightText = "2026 André Menrath <andre.menrath@posteo.de>"
+path = ["assets/img/acknowledgement-NLnet.svg", "assets/img/acknowledgement-NGI0Core.svg"]
+SPDX-FileCopyrightText = "2025 NLnet foundation <nlnet@nlnet.nl>"
 SPDX-License-Identifier = "CC0-1.0"

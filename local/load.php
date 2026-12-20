@@ -2,7 +2,12 @@
 /**
  * Description: Serves a fake remote ActivityPub actor for local testing.
  *
+ * SPDX-FileCopyrightText: 2026 André Menrath <andre.menrath@posteo.de>
+ * SPDX-License-Identifier: AGPL-3.0-only
+ *
+ * @license https://www.gnu.org/licenses/agpl-3.0.html
  * @package GatherPress_ActivityPub
+ * @since 1.0.0
  */
 
 namespace GatherPress_ActivityPub;

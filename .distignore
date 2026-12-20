@@ -2,9 +2,12 @@
 .forgejo
 .git
 .gitattributes
+.github
 .gitignore
 .wordpress-org
 .wp-env.json
+.wp-env.override.json
+.wp-env.test.json
 bin
 CODE_OF_CONDUCT.md
 composer.json
@@ -23,6 +26,7 @@ phpunit.xml
 README.md
 src
 tests
+TODO.md
 vendor
 phpstan.neon
 phpstan.neon.dist

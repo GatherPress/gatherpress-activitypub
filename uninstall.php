@@ -6,7 +6,12 @@
  * Replace the placeholder option name(s) below with whatever your companion
  * plugin actually persists, or remove this file if you never write options.
  *
+ * SPDX-FileCopyrightText: 2026 André Menrath <andre.menrath@posteo.de>
+ * SPDX-License-Identifier: AGPL-3.0-only
+ *
+ * @license https://www.gnu.org/licenses/agpl-3.0.html
  * @package GatherPress_ActivityPub
+ * @since 1.0.0
  */
 
 // Exit if accessed directly or not called from WordPress.

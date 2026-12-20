@@ -3,7 +3,7 @@
  * Join handler file.
  *
  * SPDX-FileCopyrightText: 2026 André Menrath <andre.menrath@posteo.de>
- * SPDX-License-Identifier: AGPL-3.0-or-later
+ * SPDX-License-Identifier: AGPL-3.0-only
  *
  * @package GatherPress_ActivityPub
  */
