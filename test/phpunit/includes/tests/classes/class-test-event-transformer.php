@@ -456,14 +456,14 @@ class Test_Event_Transformer extends Base {
 		$this->assertIsArray( $event_array['interactionPolicy']['canAttend'], 'Interaction policy > canAttend must be an array.' );
 		$this->assertArrayHasKey( 'automaticApproval', $event_array['interactionPolicy']['canAttend'], 'canAttend must have automaticApproval set.' );
 		$this->assertArrayHasKey( 'requiredAudience', $event_array['interactionPolicy']['canAttend'], 'canAttend must have requiredAudience set.' );
-		$this->assertSame( 'https://www.w3.org/ns/activitystreams#Public', $event_array['interactionPolicy']['canAttend']['automaticApproval'], 'Per default attends are automatically approved.' );
-		$this->assertSame( 'https://www.w3.org/ns/activitystreams#Public', $event_array['interactionPolicy']['canAttend']['requiredAudience'], 'Per default attends are required to be public.' );
+		$this->assertContains( 'https://www.w3.org/ns/activitystreams#Public', $event_array['interactionPolicy']['canAttend']['automaticApproval'], 'Per default attends are automatically approved.' );
+		$this->assertContains( 'https://www.w3.org/ns/activitystreams#Public', $event_array['interactionPolicy']['canAttend']['requiredAudience'], 'Per default attends are required to be public.' );
 
 		// Make RSVP anonymous available.
 		\update_post_meta( $event->post->ID, 'gatherpress_enable_anonymous_rsvp', true );
 		$event_array = $this->transformer_for( $event )->to_object()->to_array();
 
-		$this->assertSame( $event_array['attributedTo'], $event_array['interactionPolicy']['canAttend']['requiredAudience'], 'When anonymous RSVP is enabled only the owner is required to be in the audience of an attend activity.' );
+		$this->assertContains( $event_array['attributedTo'], $event_array['interactionPolicy']['canAttend']['requiredAudience'], 'When anonymous RSVP is enabled only the owner is required to be in the audience of an attend activity.' );
 
 		// Disable RSVP on this event.
 		\update_post_meta( $event->post->ID, 'gatherpress_enable_rsvp', 0 );

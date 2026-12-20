@@ -249,8 +249,8 @@ class Event_Transformer extends Post {
 		$public = 'https://www.w3.org/ns/activitystreams#Public';
 
 		$interaction_policy['canAttend'] = array(
-			'automaticApproval' => $public,
-			'requiredAudience'  => $enable_anonymous_rsvp ? $this->get_attributed_to() : $public,
+			'automaticApproval' => array( $public ),
+			'requiredAudience'  => array( $enable_anonymous_rsvp ? $this->get_attributed_to() : $public ),
 		);
 
 		return $interaction_policy;
