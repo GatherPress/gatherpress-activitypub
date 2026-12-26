@@ -5,7 +5,7 @@
  * Description:      Adding ActivityPub support for GatherPress
  * Author:           André Menrath
  * Author URI:       https://graz.social/@linos
- * Version:          1.0.0
+ * Version:          1.0.0-alpha.0
  * Requires PHP:     8.1
  * Text Domain:      gatherpress-activitypub
  * License:          AGPL-3.0-only
@@ -32,6 +32,9 @@ if ( defined( 'GATHERPRESS_ACTIVITYPUB_VERSION' ) ) {
 define( 'GATHERPRESS_ACTIVITYPUB_VERSION', current( get_file_data( __FILE__, array( 'Version' ), 'plugin' ) ) );
 define( 'GATHERPRESS_ACTIVITYPUB_PATH', __DIR__ );
 define( 'GATHERPRESS_ACTIVITYPUB_FILE', __FILE__ );
+
+const GATHERPRESS_ACTIVITYPUB_MIN_VERSION_GATHERPRESS = '0.38.0-alpha';
+const GATHERPRESS_ACTIVITYPUB_MIN_VERSION_ACTIVITYPUB = '9.6.0';
 
 /**
  * Adds the GatherPress_ActivityPub namespace to the autoloader.
@@ -62,48 +65,51 @@ add_filter( 'gatherpress_autoloader', 'gatherpress_activitypub_autoloader' );
  * @return void
  */
 function gatherpress_activitypub_setup(): void {
-	if ( ! defined( 'GATHERPRESS_VERSION' ) ) {
+	$notice = static function ( callable $message ): void {
 		add_action(
 			'admin_notices',
-			static function (): void {
-				?>
-				<div class="notice notice-error">
-					<p><?php esc_html_e( 'GatherPress is not installed.', 'gatherpress-activitypub' ); ?></p>
-				</div>
-				<?php
+			static function () use ( $message ): void {
+				if ( current_user_can( 'activate_plugins' ) ) {
+					wp_admin_notice( esc_html( $message() ), array( 'type' => 'error' ) );
+				}
 			}
 		);
+	};
 
-		return;
-	}
+	$requirements = array(
+		'GatherPress' => array( 'GATHERPRESS_VERSION', GATHERPRESS_ACTIVITYPUB_MIN_VERSION_GATHERPRESS ),
+		'ActivityPub' => array( 'ACTIVITYPUB_PLUGIN_VERSION', GATHERPRESS_ACTIVITYPUB_MIN_VERSION_ACTIVITYPUB ),
+	);
 
-	if ( ! defined( 'ACTIVITYPUB_PLUGIN_VERSION' ) ) {
-		add_action(
-			'admin_notices',
-			static function (): void {
-				?>
-				<div class="notice notice-error">
-					<p><?php esc_html_e( 'ActivityPub is not installed.', 'gatherpress-activitypub' ); ?></p>
-				</div>
-				<?php
-			}
-		);
+	foreach ( $requirements as $name => [ $constant, $min_version ] ) {
+		if ( ! defined( $constant ) ) {
+			$notice(
+				static fn(): string => sprintf(
+					/* translators: %s: Name of the required plugin. */
+					__( 'GatherPress ActivityPub did not load because the %s plugin is not active.', 'gatherpress-activitypub' ),
+					$name
+				)
+			);
+			return;
+		}
 
-		return;
+		if ( version_compare( constant( $constant ), $min_version, '<' ) ) {
+			$notice(
+				static fn(): string => sprintf(
+					/* translators: 1: Name of the required plugin, 2: Minimum required version of that plugin. */
+					__( 'GatherPress ActivityPub did not load because it requires version %2$s or later of the %1$s plugin.', 'gatherpress-activitypub' ),
+					$name,
+					$min_version
+				)
+			);
+			return;
+		}
 	}
 
 	if ( ! class_exists( 'GatherPress_ActivityPub\Setup' ) ) {
-		add_action(
-			'admin_notices',
-			static function (): void {
-				?>
-				<div class="notice notice-error">
-					<p><?php esc_html_e( 'The GatherPress ActivityPub autoloader did not register to the GatherPress plugin or the GatherPress plugin did not load.', 'gatherpress-activitypub' ); ?></p>
-				</div>
-				<?php
-			}
+		$notice(
+			static fn(): string => __( 'GatherPress ActivityPub did not load because its classes could not be auto-loaded.', 'gatherpress-activitypub' )
 		);
-
 		return;
 	}
 
@@ -135,4 +141,3 @@ function gatherpress_activitypub_register_coexistence_guard(): void {
 	do_action( 'gatherpress_register_coexistence_guard', 'gatherpress-activitypub', 'GatherPress ActivityPub', __FILE__ );
 }
 add_action( 'plugins_loaded', 'gatherpress_activitypub_register_coexistence_guard' );
-
