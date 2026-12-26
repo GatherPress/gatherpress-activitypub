@@ -109,7 +109,6 @@ class Event_Object extends Base_Object {
 	 */
 	protected $join_mode;
 
-
 	/**
 	 * URL to an iCal file.
 	 *

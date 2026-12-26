@@ -212,7 +212,7 @@ class Setup {
 	public function check_default_anonymous_rsvp_setting(): void {
 		$settings = Settings::get_instance();
 
-		if ( $settings->get( 'gatherpress_anonymous_rsvp' ) || ! $settings->get( 'activitypub_rsvp_enabled' ) ) {
+		if ( $settings->get( 'enable_anonymous_rsvp' ) || ! $settings->get( 'activitypub_rsvp_enabled' ) ) {
 			return;
 		}
 
